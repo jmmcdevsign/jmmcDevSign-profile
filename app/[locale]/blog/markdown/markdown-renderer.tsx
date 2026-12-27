@@ -77,7 +77,7 @@ function renderInline(value: string): ReactNode[] {
 }
 
 const YOUTUBE_EMBED_PATTERN =
-  /^\s*::youtube\[([A-Za-z0-9_-]{6,20})\]\s*$|^\s*https?:\/\/(?:www\.)?youtube(?:-nocookie)?\.com\/(shorts\/|watch\?v=|embed\/)([A-Za-z0-9_-]{6,20})(?:[?&][^\s]*)?\s*$/iu;
+  /^\s*::youtube\[([A-Za-z0-9_-]{6,20})\]\s*$|^\s*https?:\/\/(?:(?:www\.|m\.)?youtube(?:-nocookie)?\.com\/(shorts\/|watch\?v=|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,20})(?:[?&][^\s]*)?\s*$/iu;
 
 function getYouTubeEmbed(line: string): { variant: "landscape" | "short"; videoId: string } | null {
   const match = YOUTUBE_EMBED_PATTERN.exec(line);
