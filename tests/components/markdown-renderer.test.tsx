@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -37,7 +37,48 @@ describe("MarkdownRenderer", () => {
     const shortVideo = document.querySelector('[data-youtube-variant="short"]');
     expect(longVideo).toHaveClass("aspect-video", "w-full");
     expect(longVideo).not.toHaveClass("max-w-sm");
-    expect(shortVideo).toHaveClass("aspect-[9/16]", "max-w-sm");
+    expect(shortVideo).toHaveClass("aspect-[9/16]", "max-w-sm", "mx-auto");
+  });
+
+  it("shows the poster in the video orientation before playing", () => {
+    render(
+      <MarkdownRenderer
+        markdown={"https://www.youtube.com/watch?v=b5yQloRESiw\n\nhttps://www.youtube.com/shorts/REtjSxuY2oo"}
+      />,
+    );
+
+    const longPoster = document.querySelector('[data-youtube-poster="landscape"]');
+    expect(longPoster).toHaveAttribute("src", "https://i.ytimg.com/vi/b5yQloRESiw/maxresdefault.jpg");
+    expect(longPoster).toHaveClass("h-full", "w-full", "object-cover");
+    expect(longPoster).toHaveAttribute("width", "1280");
+    expect(longPoster).toHaveAttribute("height", "720");
+
+    const shortPoster = document.querySelector('[data-youtube-poster="short"]');
+    expect(shortPoster).toHaveAttribute("src", "https://i.ytimg.com/vi/REtjSxuY2oo/oardefault.jpg");
+    expect(shortPoster).toHaveClass("h-full", "w-full", "object-cover");
+    expect(shortPoster).toHaveAttribute("width", "720");
+    expect(shortPoster).toHaveAttribute("height", "1280");
+  });
+
+  it("falls back to a lower resolution poster when the large one is missing", () => {
+    render(<MarkdownRenderer markdown="::youtube[b5yQloRESiw]" />);
+
+    const poster = document.querySelector('[data-youtube-poster="landscape"]');
+    if (!poster) throw new Error("poster not rendered");
+    fireEvent.error(poster);
+    expect(document.querySelector('[data-youtube-poster="landscape"]'))
+      .toHaveAttribute("src", "https://i.ytimg.com/vi/b5yQloRESiw/hqdefault.jpg");
+  });
+
+  it("detects youtu.be, /live/ and mobile YouTube URLs as landscape videos", () => {
+    render(
+      <MarkdownRenderer
+        markdown={"https://youtu.be/b5yQloRESiw\n\nhttps://www.youtube.com/live/b5yQloRESiw\n\nhttps://m.youtube.com/watch?v=b5yQloRESiw"}
+      />,
+    );
+
+    expect(document.querySelectorAll('[data-youtube-variant="landscape"]')).toHaveLength(3);
+    expect(document.querySelector('[data-youtube-variant="short"]')).not.toBeInTheDocument();
   });
 
   it("discards raw HTML and unsafe link or image schemes", () => {
