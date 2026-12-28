@@ -7,7 +7,7 @@ import { usePublicCopy } from "@/app/lib/use-public-copy";
 import Image from "next/image";
 import Link from "@/app/components/site-link";
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 
 import { Card } from "@/app/components/ui";
 import { usePrefersReducedMotion } from "@/app/[locale]/_components/use-prefers-reduced-motion";
@@ -45,6 +45,10 @@ export function LandingBlogCarousel({ posts }: Readonly<{ posts: readonly Landin
   const t = usePublicCopy();
   const locale = useLocale();
   const [activeIndex, setActiveIndex] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [dragOffset, setDragOffset] = useState(0);
+  const dragStart = useRef<{ pointerId: number; x: number; y: number } | null>(null);
+  const suppressClickUntil = useRef(0);
   const shouldReduceMotion = usePrefersReducedMotion();
   const activePost = posts[activeIndex];
   const previousPost = activeIndex > 0 ? posts[activeIndex - 1] : undefined;
@@ -54,26 +58,81 @@ export function LandingBlogCarousel({ posts }: Readonly<{ posts: readonly Landin
     return null;
   }
 
-  const move = (direction: 1 | -1) => {
-    setActiveIndex((current) => Math.min(posts.length - 1, Math.max(0, current + direction)));
+  const move = (nextDirection: 1 | -1) => {
+    setDirection(nextDirection);
+    setActiveIndex((current) => Math.min(posts.length - 1, Math.max(0, current + nextDirection)));
+  };
+
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+    dragStart.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const start = dragStart.current;
+    if (!start || start.pointerId !== event.pointerId) return;
+    const deltaX = event.clientX - start.x;
+    const deltaY = event.clientY - start.y;
+    if (Math.abs(deltaY) > Math.abs(deltaX) && Math.abs(deltaY) > 12) {
+      dragStart.current = null;
+      setDragOffset(0);
+      return;
+    }
+    if (Math.abs(deltaX) > 6) setDragOffset(Math.max(-96, Math.min(96, deltaX)));
+  };
+
+  const finishDrag = (event: PointerEvent<HTMLDivElement>) => {
+    const start = dragStart.current;
+    dragStart.current = null;
+    setDragOffset(0);
+    if (!start || start.pointerId !== event.pointerId) return;
+    const deltaX = event.clientX - start.x;
+    const deltaY = event.clientY - start.y;
+    if (Math.abs(deltaX) < 48 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+    suppressClickUntil.current = Date.now() + 350;
+    move(deltaX < 0 ? 1 : -1);
+  };
+
+  const cancelDrag = () => {
+    dragStart.current = null;
+    setDragOffset(0);
   };
 
   return (
     <div aria-label={t("Carrusel de publicaciones técnicas")} aria-roledescription={locale === "es" ? "carrusel" : "carousel"} className="grid gap-space-lg lg:grid-cols-12" role="region">
       <SidePost label="PREV_POST" post={previousPost} />
       <Card className="flex min-h-[50rem] flex-col p-space-md md:p-space-xl lg:col-span-8 lg:h-[32rem] lg:min-h-0">
-        <div className="min-h-0 flex-1 lg:overflow-hidden">
+        <div
+          className="min-h-0 flex-1 cursor-grab touch-pan-y select-none active:cursor-grabbing lg:overflow-hidden"
+          data-testid="landing-publications-swipe"
+          onClickCapture={(event) => {
+            if (Date.now() < suppressClickUntil.current) {
+              event.preventDefault();
+              event.stopPropagation();
+            }
+          }}
+          onDragStart={(event) => event.preventDefault()}
+          onPointerCancel={cancelDrag}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={finishDrag}
+          style={{
+            transform: dragOffset ? `translateX(${dragOffset}px)` : undefined,
+            transition: dragOffset ? "none" : "transform 180ms ease-out",
+          }}
+        >
           <AnimatePresence initial={false} mode="wait">
             <motion.div
               animate={{ opacity: 1, transform: "translateX(0)" }}
               className="grid gap-space-lg md:grid-cols-12 md:items-center md:gap-space-xl"
-              exit={{ opacity: 0, transform: shouldReduceMotion ? "translateX(0)" : "translateX(-1rem)" }}
-              initial={{ opacity: 0, transform: shouldReduceMotion ? "translateX(0)" : "translateX(1rem)" }}
+              exit={{ opacity: 0, transform: shouldReduceMotion ? "translateX(0)" : `translateX(${-direction}rem)` }}
+              initial={{ opacity: 0, transform: shouldReduceMotion ? "translateX(0)" : `translateX(${direction}rem)` }}
               key={activePost.id}
               transition={{ duration: shouldReduceMotion ? 0.12 : 0.24, ease: [0.23, 1, 0.32, 1] }}
             >
               <div className="relative aspect-[4/3] overflow-clip bg-surface-container-highest md:col-span-5">
-                <Image alt={activePost.imageAlt} className="object-cover" fill sizes="(min-width: 1024px) 34vw, 90vw" src={activePost.image} />
+                <Image alt={activePost.imageAlt} className="pointer-events-none object-cover" draggable={false} fill sizes="(min-width: 1024px) 34vw, 90vw" src={activePost.image} />
                 <span className="absolute top-space-sm start-space-sm bg-background/90 px-space-sm py-space-xs font-mono text-mono-code text-accent">{`{ ${String(activeIndex + 1).padStart(2, "0")} // FEATURED }`}</span>
               </div>
               <div className="flex h-full flex-col justify-between gap-space-lg md:col-span-7">
