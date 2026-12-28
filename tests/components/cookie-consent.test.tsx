@@ -112,13 +112,13 @@ describe("YouTubeFacade", () => {
     expect(iframe?.getAttribute("src")).toContain("https://www.youtube-nocookie.com/embed/abc123XYZ_-?");
     expect(iframe?.getAttribute("src")).toContain("autoplay=1");
     expect(iframe?.getAttribute("src")).toContain("controls=0");
-    expect(screen.getByRole("button", { name: "Pausar vídeo" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Pausar vídeo" }).length).toBeGreaterThan(0);
     expect(screen.getByRole("slider", { name: "Progreso del vídeo" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Pantalla completa" })).toBeInTheDocument();
     expect(iframe?.getAttribute("allow")).toContain("fullscreen");
   });
 
-  it("requests fullscreen on the player and falls back to YouTube when unavailable", async () => {
+  it("requests fullscreen on the player and falls back to custom fullscreen when unavailable", async () => {
     const user = userEvent.setup();
     const requestFullscreen = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(HTMLElement.prototype, "requestFullscreen", {
@@ -137,10 +137,10 @@ describe("YouTubeFacade", () => {
     requestFullscreen.mockRejectedValue(new Error("denied"));
     const open = vi.spyOn(window, "open").mockImplementation(() => null);
     await user.click(screen.getByRole("button", { name: "Pantalla completa" }));
-    expect(open).toHaveBeenCalledWith(
-      "https://www.youtube.com/watch?v=abc123XYZ_-",
-      "_blank",
-      "noopener,noreferrer",
-    );
+    expect(open).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Salir de pantalla completa" })).toBeInTheDocument();
+    // Tap on the screen toggles play/pause.
+    await user.click(screen.getAllByRole("button", { name: "Pausar vídeo" })[0]);
+    expect(screen.getAllByRole("button", { name: "Reproducir vídeo" }).length).toBeGreaterThan(0);
   });
 });
