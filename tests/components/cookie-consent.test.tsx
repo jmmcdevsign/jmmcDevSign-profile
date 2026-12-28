@@ -115,5 +115,32 @@ describe("YouTubeFacade", () => {
     expect(screen.getByRole("button", { name: "Pausar vídeo" })).toBeInTheDocument();
     expect(screen.getByRole("slider", { name: "Progreso del vídeo" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Pantalla completa" })).toBeInTheDocument();
+    expect(iframe?.getAttribute("allow")).toContain("fullscreen");
+  });
+
+  it("requests fullscreen on the player and falls back to YouTube when unavailable", async () => {
+    const user = userEvent.setup();
+    const requestFullscreen = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(HTMLElement.prototype, "requestFullscreen", {
+      configurable: true,
+      value: requestFullscreen,
+    });
+    render(
+      <LocaleProvider locale="es">
+        <YouTubeFacade videoId="abc123XYZ_-" />
+      </LocaleProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: "Reproducir vídeo" }));
+    await user.click(screen.getByRole("button", { name: "Pantalla completa" }));
+    expect(requestFullscreen).toHaveBeenCalled();
+
+    requestFullscreen.mockRejectedValue(new Error("denied"));
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
+    await user.click(screen.getByRole("button", { name: "Pantalla completa" }));
+    expect(open).toHaveBeenCalledWith(
+      "https://www.youtube.com/watch?v=abc123XYZ_-",
+      "_blank",
+      "noopener,noreferrer",
+    );
   });
 });
