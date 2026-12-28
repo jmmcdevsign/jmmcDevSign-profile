@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   COOKIE_CONSENT_CHANGED_EVENT,
   readCookieConsent,
@@ -11,24 +11,29 @@ import { useLocale } from "@/app/lib/locale-context";
 
 const copy = {
   es: {
-    play: "Reproducir vídeo de YouTube",
+    play: "Reproducir vídeo",
+    pause: "Pausar vídeo",
+    replay: "Reproducir de nuevo",
+    mute: "Silenciar",
+    unmute: "Activar sonido",
+    fullscreen: "Pantalla completa",
+    progress: "Progreso del vídeo",
     notice: "Al pulsar, el vídeo se carga desde YouTube (Google), que puede instalar cookies.",
-    title: "Vídeo de YouTube",
+    title: "Vídeo",
   },
   en: {
-    play: "Play YouTube video",
+    play: "Play video",
+    pause: "Pause video",
+    replay: "Play again",
+    mute: "Mute",
+    unmute: "Unmute",
+    fullscreen: "Full screen",
+    progress: "Video progress",
     notice: "When you press play, the video loads from YouTube (Google), which may set cookies.",
-    title: "YouTube video",
+    title: "Video",
   },
 } as const;
 
-/**
- * Poster shown before playback, in the same orientation as the video:
- * long videos use YouTube's 16:9 thumbnail and Shorts the vertical
- * (original aspect ratio) one. Later entries are fallbacks for videos
- * without a high-resolution poster; `object-cover` fills the frame
- * without bands or distortion either way.
- */
 function posterSources(variant: "landscape" | "short", videoId: string): string[] {
   const base = `https://i.ytimg.com/vi/${videoId}`;
   return variant === "short"
@@ -36,12 +41,26 @@ function posterSources(variant: "landscape" | "short", videoId: string): string[
     : [`${base}/maxresdefault.jpg`, `${base}/hqdefault.jpg`];
 }
 
+function formatTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const total = Math.floor(seconds);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
+
 export function YouTubeFacade({ variant = "landscape", videoId }: { variant?: "landscape" | "short"; videoId: string }) {
   const locale = useLocale();
   const t = copy[locale];
   const [loaded, setLoaded] = useState(false);
+  const [autoplay, setAutoplay] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
   const posters = posterSources(variant, videoId);
   const [posterIndex, setPosterIndex] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
     const sync = () => {
@@ -56,30 +75,166 @@ export function YouTubeFacade({ variant = "landscape", videoId }: { variant?: "l
     return () => window.removeEventListener(COOKIE_CONSENT_CHANGED_EVENT, onChange);
   }, []);
 
+  const command = useCallback((func: string, args: unknown[] = []) => {
+    iframeRef.current?.contentWindow?.postMessage(
+      JSON.stringify({ event: "command", func, args }),
+      "https://www.youtube-nocookie.com",
+    );
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== "https://www.youtube-nocookie.com") return;
+      try {
+        const data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+        const info = data?.info;
+        if (!info) return;
+        if (typeof info.currentTime === "number") setCurrentTime(info.currentTime);
+        if (typeof info.duration === "number" && info.duration > 0) setDuration(info.duration);
+        if (typeof info.playerState === "number") {
+          setPlaying(info.playerState === 1);
+          setEnded(info.playerState === 0);
+        }
+        if (typeof info.muted === "boolean") setMuted(info.muted);
+      } catch {
+        // Ignore non-JSON messages from other frames.
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [loaded]);
+
+  const start = () => {
+    setAutoplay(true);
+    setLoaded(true);
+    setPlaying(true);
+    setEnded(false);
+  };
+
+  const togglePlay = () => {
+    if (ended) {
+      command("seekTo", [0, true]);
+      command("playVideo");
+      setEnded(false);
+      setPlaying(true);
+      return;
+    }
+    command(playing ? "pauseVideo" : "playVideo");
+    setPlaying(!playing);
+  };
+
+  const toggleMute = () => {
+    command(muted ? "unMute" : "mute");
+    setMuted(!muted);
+  };
+
+  const seek = (value: number) => {
+    setCurrentTime(value);
+    command("seekTo", [value, true]);
+  };
+
+  const embedParams = new URLSearchParams({
+    autoplay: autoplay ? "1" : "0",
+    controls: "0",
+    disablekb: "1",
+    enablejsapi: "1",
+    fs: "0",
+    iv_load_policy: "3",
+    modestbranding: "1",
+    playsinline: "1",
+    rel: "0",
+  });
+
   return (
     <div
       className={
         variant === "short"
-          ? "mx-auto aspect-[9/16] w-full max-w-sm border border-border bg-surface-container-lowest"
-          : "aspect-video w-full border border-border bg-surface-container-lowest"
+          ? "group relative mx-auto aspect-[9/16] w-full max-w-sm overflow-hidden border border-border bg-surface-container-lowest"
+          : "group relative aspect-video w-full overflow-hidden border border-border bg-surface-container-lowest"
       }
       data-youtube-variant={variant}
+      ref={containerRef}
     >
       {loaded ? (
-        <iframe
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowFullScreen
-          className="h-full w-full"
-          loading="lazy"
-          referrerPolicy="strict-origin-when-cross-origin"
-          src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`}
-          title={t.title}
-        />
+        <>
+          <iframe
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+            className="pointer-events-none h-full w-full"
+            loading="lazy"
+            onLoad={() => {
+              iframeRef.current?.contentWindow?.postMessage(
+                JSON.stringify({ event: "listening", id: videoId }),
+                "https://www.youtube-nocookie.com",
+              );
+            }}
+            ref={iframeRef}
+            referrerPolicy="strict-origin-when-cross-origin"
+            src={`https://www.youtube-nocookie.com/embed/${videoId}?${embedParams.toString()}`}
+            title={t.title}
+          />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between bg-background/70 px-space-md py-space-sm font-mono text-mono-code uppercase text-accent backdrop-blur-sm">
+            <span>{"{ VIDEO // JMMC }"}</span>
+            <span className="text-on-surface-variant">{variant === "short" ? "9:16" : "16:9"}</span>
+          </div>
+          {!playing ? (
+            <button
+              aria-label={ended ? t.replay : t.play}
+              className="absolute inset-0 flex cursor-pointer items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              onClick={togglePlay}
+              type="button"
+            >
+              <span aria-hidden="true" className="flex h-16 w-16 items-center justify-center border border-accent bg-background/85 font-mono text-headline-md text-accent">
+                {ended ? "↺" : "▶"}
+              </span>
+            </button>
+          ) : null}
+          <div className="absolute inset-x-0 bottom-0 flex items-center gap-space-sm border-t border-accent/40 bg-background/90 px-space-md py-space-sm backdrop-blur-sm">
+            <button
+              aria-label={playing ? t.pause : ended ? t.replay : t.play}
+              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center border border-accent font-mono text-accent transition-colors hover:bg-accent hover:text-background focus-visible:outline-2 focus-visible:outline-accent"
+              onClick={togglePlay}
+              type="button"
+            >
+              <span aria-hidden="true">{playing ? "❚❚" : ended ? "↺" : "▶"}</span>
+            </button>
+            <span className="shrink-0 font-mono text-mono-code text-on-surface-variant">
+              {formatTime(currentTime)} / {formatTime(duration)}
+            </span>
+            <input
+              aria-label={t.progress}
+              className="min-w-0 flex-1 cursor-pointer accent-accent"
+              max={duration || 0}
+              min={0}
+              onChange={(event) => seek(Number(event.target.value))}
+              step={0.1}
+              type="range"
+              value={Math.min(currentTime, duration || currentTime)}
+            />
+            <button
+              aria-label={muted ? t.unmute : t.mute}
+              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center border border-border font-mono text-primary transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+              onClick={toggleMute}
+              type="button"
+            >
+              <span aria-hidden="true">{muted ? "✕" : "♪"}</span>
+            </button>
+            <button
+              aria-label={t.fullscreen}
+              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center border border-border font-mono text-primary transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+              onClick={() => void containerRef.current?.requestFullscreen?.()}
+              type="button"
+            >
+              <span aria-hidden="true">⛶</span>
+            </button>
+          </div>
+        </>
       ) : (
         <button
           aria-label={t.play}
           className="relative flex h-full w-full cursor-pointer flex-col items-center justify-center gap-space-md overflow-hidden p-space-lg text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          onClick={() => setLoaded(true)}
+          onClick={start}
           type="button"
         >
           <Image
@@ -91,6 +246,10 @@ export function YouTubeFacade({ variant = "landscape", videoId }: { variant?: "l
             src={posters[posterIndex]}
             width={variant === "short" ? 720 : 1280}
           />
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 flex items-center justify-between bg-background/70 px-space-md py-space-sm font-mono text-mono-code uppercase text-accent backdrop-blur-sm">
+            <span>{"{ VIDEO // JMMC }"}</span>
+            <span className="text-on-surface-variant">{variant === "short" ? "9:16" : "16:9"}</span>
+          </span>
           <span aria-hidden="true" className="relative flex h-16 w-16 items-center justify-center border border-accent bg-background/85 font-mono text-headline-md text-accent">
             ▶
           </span>
