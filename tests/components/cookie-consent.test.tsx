@@ -107,8 +107,13 @@ describe("YouTubeFacade", () => {
       </LocaleProvider>,
     );
     expect(document.querySelector("iframe")).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Reproducir vídeo de YouTube" }));
+    await user.click(screen.getByRole("button", { name: "Reproducir vídeo" }));
     const iframe = document.querySelector("iframe");
-    expect(iframe).toHaveAttribute("src", "https://www.youtube-nocookie.com/embed/abc123XYZ_-?autoplay=1");
+    expect(iframe?.getAttribute("src")).toContain("https://www.youtube-nocookie.com/embed/abc123XYZ_-?");
+    expect(iframe?.getAttribute("src")).toContain("autoplay=1");
+    expect(iframe?.getAttribute("src")).toContain("controls=0");
+    expect(screen.getByRole("button", { name: "Pausar vídeo" })).toBeInTheDocument();
+    expect(screen.getByRole("slider", { name: "Progreso del vídeo" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pantalla completa" })).toBeInTheDocument();
   });
 });
