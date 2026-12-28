@@ -17,6 +17,7 @@ const copy = {
     mute: "Silenciar",
     unmute: "Activar sonido",
     fullscreen: "Pantalla completa",
+    exitFullscreen: "Salir de pantalla completa",
     progress: "Progreso del vídeo",
     notice: "Al pulsar, el vídeo se carga desde YouTube (Google), que puede instalar cookies.",
     title: "Vídeo",
@@ -28,6 +29,7 @@ const copy = {
     mute: "Mute",
     unmute: "Unmute",
     fullscreen: "Full screen",
+    exitFullscreen: "Exit full screen",
     progress: "Video progress",
     notice: "When you press play, the video loads from YouTube (Google), which may set cookies.",
     title: "Video",
@@ -57,6 +59,7 @@ export function YouTubeFacade({ variant = "landscape", videoId }: { variant?: "l
   const [muted, setMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const posters = posterSources(variant, videoId);
   const [posterIndex, setPosterIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -134,6 +137,48 @@ export function YouTubeFacade({ variant = "landscape", videoId }: { variant?: "l
     command("seekTo", [value, true]);
   };
 
+  useEffect(() => {
+    const syncFullscreen = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    document.addEventListener("webkitfullscreenchange", syncFullscreen);
+    return () => {
+      document.removeEventListener("fullscreenchange", syncFullscreen);
+      document.removeEventListener("webkitfullscreenchange", syncFullscreen);
+    };
+  }, []);
+
+  const toggleFullscreen = async () => {
+    type FullscreenElement = HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+    };
+    type FullscreenDocument = Document & {
+      webkitExitFullscreen?: () => Promise<void> | void;
+      webkitFullscreenElement?: Element | null;
+    };
+    const doc = document as FullscreenDocument;
+    try {
+      if (document.fullscreenElement || doc.webkitFullscreenElement) {
+        await (document.exitFullscreen?.() ?? doc.webkitExitFullscreen?.());
+        return;
+      }
+      const targets = [containerRef.current, iframeRef.current] as (FullscreenElement | null)[];
+      for (const target of targets) {
+        const request = target?.requestFullscreen ?? target?.webkitRequestFullscreen;
+        if (!target || !request) continue;
+        try {
+          await request.call(target);
+          return;
+        } catch {
+          // Try the next target (iframe) before the external fallback.
+        }
+      }
+      throw new Error("Fullscreen unavailable");
+    } catch {
+      // iPhone Safari has no element fullscreen: open the video instead of a dead button.
+      window.open(`https://www.youtube.com/watch?v=${videoId}`, "_blank", "noopener,noreferrer");
+    }
+  };
+
   const embedParams = new URLSearchParams({
     autoplay: autoplay ? "1" : "0",
     controls: "0",
@@ -150,8 +195,8 @@ export function YouTubeFacade({ variant = "landscape", videoId }: { variant?: "l
     <div
       className={
         variant === "short"
-          ? "group relative mx-auto aspect-[9/16] w-full max-w-sm overflow-hidden border border-border bg-surface-container-lowest"
-          : "group relative aspect-video w-full overflow-hidden border border-border bg-surface-container-lowest"
+          ? "group relative mx-auto aspect-[9/16] w-full max-w-sm overflow-hidden border border-border bg-surface-container-lowest [&:fullscreen]:aspect-auto [&:fullscreen]:h-full [&:fullscreen]:max-w-none"
+          : "group relative aspect-video w-full overflow-hidden border border-border bg-surface-container-lowest [&:fullscreen]:aspect-auto [&:fullscreen]:h-full [&:fullscreen]:max-w-none"
       }
       data-youtube-variant={variant}
       ref={containerRef}
@@ -159,7 +204,7 @@ export function YouTubeFacade({ variant = "landscape", videoId }: { variant?: "l
       {loaded ? (
         <>
           <iframe
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share"
             allowFullScreen
             className="pointer-events-none h-full w-full"
             loading="lazy"
@@ -221,9 +266,10 @@ export function YouTubeFacade({ variant = "landscape", videoId }: { variant?: "l
               <span aria-hidden="true">{muted ? "✕" : "♪"}</span>
             </button>
             <button
-              aria-label={t.fullscreen}
+              aria-label={isFullscreen ? t.exitFullscreen : t.fullscreen}
+              aria-pressed={isFullscreen}
               className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center border border-border font-mono text-primary transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
-              onClick={() => void containerRef.current?.requestFullscreen?.()}
+              onClick={() => void toggleFullscreen()}
               type="button"
             >
               <span aria-hidden="true">⛶</span>
