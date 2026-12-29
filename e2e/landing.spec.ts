@@ -43,6 +43,27 @@ test.describe("landing editorial", () => {
     await expect(page.locator("#presentacion")).toBeVisible();
   });
 
+  test("keeps hero actions the same width on mobile and scrolls to projects", async ({ page }) => {
+    await page.setViewportSize({ width: 402, height: 874 });
+    await page.goto("/es/", { waitUntil: "networkidle" });
+    const rejectCookies = page.getByRole("button", { name: "Rechazar todo", exact: true });
+    if (await rejectCookies.isVisible()) await rejectCookies.click();
+
+    const projectsLink = page.getByRole("link", { name: "Ver casos y proyectos", exact: true });
+    const demosLink = page.getByRole("link", { name: "Abrir demos interactivas", exact: true });
+    await expect(projectsLink).toHaveAttribute("href", "#proyectos");
+
+    const [projectsBox, demosBox] = await Promise.all([projectsLink.boundingBox(), demosLink.boundingBox()]);
+    expect(projectsBox).not.toBeNull();
+    expect(demosBox).not.toBeNull();
+    expect(Math.abs((projectsBox?.width ?? 0) - (demosBox?.width ?? 0))).toBeLessThanOrEqual(1);
+
+    await projectsLink.click();
+    await expect(page).toHaveURL(/\/es#proyectos$/);
+    await expect.poll(() => page.locator("#proyectos").evaluate((element) => element.getBoundingClientRect().top)).toBeLessThan(160);
+    await expect(page.locator("#proyectos-title")).toBeInViewport();
+  });
+
   test("pauses and resumes the warp from its accessible control", async ({ page }) => {
     await page.goto("/es/", { waitUntil: "networkidle" });
 

@@ -379,9 +379,9 @@ function HeroSection() {
           <HeroMonogram />
           <p className="mx-auto max-w-2xl text-body-md text-on-surface-variant sm:text-body-lg" data-hero-element="description">
             {t("Ayudo a equipos de producto a lanzar interfaces rápidas, accesibles y escalables con Angular, React y Next.js, design systems en Storybook y criterio UX de principio a fin.")}</p>
-          <div className="flex flex-wrap items-center justify-center gap-space-sm" data-hero-element="cta">
-            <LandingMotionLink className="inline-flex min-h-12 items-center justify-center border border-primary bg-primary px-space-lg font-headline text-label-caps uppercase tracking-[0.08em] text-primary-foreground" href="#presentacion">{t("Ver casos y proyectos")}</LandingMotionLink>
-            <LandingMotionLink className="inline-flex min-h-12 items-center justify-center border border-border-strong px-space-lg font-headline text-label-caps uppercase tracking-[0.08em] text-primary" href={localePath("/es/demos", locale)} variant="outline">{t("Abrir demos interactivas")}</LandingMotionLink>
+          <div className="mx-auto grid w-full max-w-md items-center justify-center gap-space-sm sm:flex sm:max-w-none sm:flex-wrap" data-hero-element="cta">
+            <LandingMotionLink className="inline-flex min-h-12 w-full items-center justify-center border border-primary bg-primary px-space-lg text-center font-headline text-label-caps uppercase tracking-[0.08em] text-primary-foreground sm:w-auto" href="#proyectos">{t("Ver casos y proyectos")}</LandingMotionLink>
+            <LandingMotionLink className="inline-flex min-h-12 w-full items-center justify-center border border-border-strong px-space-lg text-center font-headline text-label-caps uppercase tracking-[0.08em] text-primary sm:w-auto" href={localePath("/es/demos", locale)} variant="outline">{t("Abrir demos interactivas")}</LandingMotionLink>
           </div>
         </div>
 
@@ -498,7 +498,7 @@ function ProjectsSection() {
   const section = landingSections.proyectos;
 
   return (
-    <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
+    <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface px-margin py-space-2xl [scroll-margin-block-start:var(--landing-header-height)] sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
       <div className="mx-auto grid w-full max-w-[var(--layout-content-max)] gap-space-xl">
         <SectionHeader aside="{ ARCHIVE / PRODUCT SURFACES }" section={section} />
         <LandingProjects projects={projects.map((project) => ({ ...project, description: t(project.description) }))} />
