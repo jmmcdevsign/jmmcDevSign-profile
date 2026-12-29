@@ -65,8 +65,11 @@ export function LandingBlogCarousel({ posts }: Readonly<{ posts: readonly Landin
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+    // Never hijack a click on a link/button inside the swipe area: capturing
+    // the pointer on the container retargets the click away from the link,
+    // so "[ LEER DOSSIER ]" never navigated on desktop.
+    if (event.target instanceof Element && event.target.closest("a, button, input, select, textarea")) return;
     dragStart.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
-    event.currentTarget.setPointerCapture?.(event.pointerId);
   };
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -79,7 +82,14 @@ export function LandingBlogCarousel({ posts }: Readonly<{ posts: readonly Landin
       setDragOffset(0);
       return;
     }
-    if (Math.abs(deltaX) > 6) setDragOffset(Math.max(-96, Math.min(96, deltaX)));
+    if (Math.abs(deltaX) > 6) {
+      // Capture only once a horizontal drag is actually under way, so a
+      // plain click keeps its original target.
+      if (!event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+      }
+      setDragOffset(Math.max(-96, Math.min(96, deltaX)));
+    }
   };
 
   const finishDrag = (event: PointerEvent<HTMLDivElement>) => {
@@ -153,7 +163,7 @@ export function LandingBlogCarousel({ posts }: Readonly<{ posts: readonly Landin
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-space-md border-t border-border pt-space-sm font-mono text-mono-code uppercase text-on-surface-variant">
                   <span>{`{ ${t("TIEMPO DE LECTURA:")} ${activePost.readingTime} }`}</span>
-                  <Link className="hidden text-primary transition-colors hover:text-accent md:inline" href={localePath(activePost.href, locale)}>{t("[ LEER DOSSIER ]")}<span className="text-accent">→</span></Link>
+                  <Link className="hidden cursor-pointer text-primary transition-colors hover:text-accent md:inline" href={localePath(activePost.href, locale)}>{t("[ LEER DOSSIER ]")}<span className="text-accent">→</span></Link>
                 </div>
               </div>
             </motion.div>
