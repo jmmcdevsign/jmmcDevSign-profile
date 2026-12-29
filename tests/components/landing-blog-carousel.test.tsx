@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 import { LandingBlogCarousel, type LandingCarouselPost } from "@/app/[locale]/_components/landing-blog-carousel";
 import { LocaleProvider } from "@/app/lib/locale-context";
@@ -36,4 +36,27 @@ it("passes publications by dragging left and right, ignoring short drags", async
 
   swipe(area, 120, 220);
   expect(await screen.findByRole("heading", { name: "Publicación 1" })).toBeInTheDocument();
+});
+
+it("does not capture the pointer over the read dossier link, so a desktop click opens the post", () => {
+  render(<LocaleProvider locale="es"><LandingBlogCarousel posts={posts} /></LocaleProvider>);
+  const area = screen.getByTestId("landing-publications-swipe");
+  const setPointerCapture = vi.fn();
+  area.setPointerCapture = setPointerCapture;
+  area.hasPointerCapture = vi.fn(() => false);
+
+  const dossier = screen.getByRole("link", { name: /LEER DOSSIER/u });
+  expect(dossier).toHaveAttribute("href", "/es/blog/post-1");
+  fireEvent.pointerDown(dossier, { button: 0, clientX: 200, clientY: 100, isPrimary: true, pointerId: 2, pointerType: "mouse" });
+  fireEvent.pointerMove(dossier, { clientX: 120, clientY: 100, isPrimary: true, pointerId: 2, pointerType: "mouse" });
+  fireEvent.pointerUp(dossier, { clientX: 120, clientY: 100, isPrimary: true, pointerId: 2, pointerType: "mouse" });
+  expect(setPointerCapture).not.toHaveBeenCalled();
+  expect(screen.getByRole("heading", { name: "Publicación 1" })).toBeInTheDocument();
+
+  // Dragging from the card itself still captures, but only once it moves.
+  fireEvent.pointerDown(area, { button: 0, clientX: 220, clientY: 100, isPrimary: true, pointerId: 3, pointerType: "mouse" });
+  expect(setPointerCapture).not.toHaveBeenCalled();
+  fireEvent.pointerMove(area, { clientX: 180, clientY: 102, isPrimary: true, pointerId: 3, pointerType: "mouse" });
+  expect(setPointerCapture).toHaveBeenCalledWith(3);
+  fireEvent.pointerUp(area, { clientX: 120, clientY: 102, isPrimary: true, pointerId: 3, pointerType: "mouse" });
 });
