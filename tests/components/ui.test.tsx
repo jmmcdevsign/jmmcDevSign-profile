@@ -73,6 +73,9 @@ describe("UI primitives", () => {
     render(<ModalHarness />);
     await user.click(screen.getByRole("button", { name: "Abrir" }));
     expect(screen.getByRole("dialog", { name: "Confirmación" })).toBeVisible();
+    const scrollRegion = screen.getByText("Contenido de confirmación").closest("[data-modal-scroll-region]");
+    expect(scrollRegion).toHaveAttribute("data-lenis-prevent");
+    expect(scrollRegion).toHaveClass("max-h-[90dvh]", "overflow-y-auto", "overscroll-contain");
 
     await user.click(screen.getByRole("button", { name: "Cerrar modal" }));
     expect(screen.queryByRole("dialog", { name: "Confirmación" })).not.toBeInTheDocument();

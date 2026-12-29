@@ -138,6 +138,32 @@ test("keeps registration compact with adjacent role choices", async ({ page }) =
   expect(metrics.roleButtons[1].left).toBeGreaterThan(metrics.roleButtons[0].left + metrics.roleButtons[0].width);
 });
 
+test("registration modal scrolls with the wheel on a short laptop viewport", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name.includes("mobile"), "Laptop wheel scenario");
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto("/es/");
+  await page.locator('a[href="/es/login"]:visible').first().click();
+  const dialog = page.getByRole("dialog", { name: "Acceso al sistema" });
+  await dialog.getByRole("tab", { name: /CREAR CUENTA/ }).click();
+
+  const scrollRegion = dialog.locator("[data-modal-scroll-region]");
+  await expect(scrollRegion).toHaveAttribute("data-lenis-prevent", "");
+  const before = await scrollRegion.evaluate((element) => ({
+    clientHeight: element.clientHeight,
+    scrollHeight: element.scrollHeight,
+    scrollTop: element.scrollTop,
+  }));
+  expect(before.scrollHeight).toBeGreaterThan(before.clientHeight);
+
+  const box = await scrollRegion.boundingBox();
+  if (!box) throw new Error("Registration modal scroll region is not visible");
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, 900);
+
+  await expect.poll(() => scrollRegion.evaluate((element) => element.scrollTop)).toBeGreaterThan(before.scrollTop);
+  await expect(dialog.getByRole("button", { name: "Crear cuenta" })).toBeInViewport();
+});
+
 test("keeps the authentication modal content inside the viewport", async ({ page }, testInfo) => {
   await page.goto("/es/login");
 

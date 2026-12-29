@@ -76,7 +76,11 @@ export function Modal({
       }}
       ref={dialogRef}
     >
-      <div className="grid min-w-0 grid-cols-1 max-h-[90dvh] gap-space-lg overflow-y-auto overscroll-contain p-space-lg">
+      <div
+        className="grid max-h-[90dvh] min-h-0 min-w-0 grid-cols-1 gap-space-lg overflow-y-auto overscroll-contain p-space-lg [scrollbar-gutter:stable]"
+        data-lenis-prevent
+        data-modal-scroll-region
+      >
         <header className="sticky top-0 z-10 flex items-start justify-between gap-space-lg border-b border-border bg-surface-container pb-space-md">{/* taste-skill-ignore: overlay header rule from DESIGN.md */}
           <div className="grid gap-space-xs">
             <h2 className="font-headline text-headline-md uppercase text-primary" id={titleId}>
@@ -88,7 +92,7 @@ export function Modal({
             ×
           </Button>
         </header>
-        <div>{children}</div>
+        <div className="min-h-0 min-w-0">{children}</div>
         {footer ? <footer className="border-t border-border pt-space-md">{/* taste-skill-ignore: overlay footer rule from DESIGN.md */}{footer}</footer> : null}
       </div>
     </dialog>
