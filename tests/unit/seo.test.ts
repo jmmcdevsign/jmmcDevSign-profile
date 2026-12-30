@@ -13,6 +13,8 @@ import {
   privateMetadata,
   profilePageJsonLd,
   serializeJsonLd,
+  servicePackageJsonLd,
+  servicePackageMetadata,
   servicesJsonLd,
   servicesMetadata,
   siteJsonLd,
@@ -102,6 +104,10 @@ describe("robots, sitemap and manifest", () => {
     expect(urls).toContain(`https://www.jmmcdevsign.com/en/blog/${publishedPost.slug}`);
     expect(urls).toContain("https://www.jmmcdevsign.com/es/servicios");
     expect(urls).toContain("https://www.jmmcdevsign.com/en/services");
+    expect(urls).toContain("https://www.jmmcdevsign.com/es/servicios/auditoria-frontend-ux");
+    expect(urls).toContain("https://www.jmmcdevsign.com/en/services/frontend-ux-audit");
+    expect(urls).toContain("https://www.jmmcdevsign.com/es/servicios/sistema-full-stack");
+    expect(urls).toContain("https://www.jmmcdevsign.com/en/services/full-stack-system");
     expect(urls).toContain("https://www.jmmcdevsign.com/es/aviso-legal");
     expect(urls).toContain("https://www.jmmcdevsign.com/en/legal-notice");
     expect(urls.some((url) => url.includes("/login") || url.includes("/editor") || url.includes("/admin"))).toBe(false);
@@ -205,7 +211,7 @@ describe("services json-ld", () => {
   it("describes each package as a Service with its Offer", () => {
     const graph = servicesJsonLd("es")["@graph"] as Array<Record<string, unknown>>;
     const services = graph.filter((entry) => entry["@type"] === "Service");
-    expect(services).toHaveLength(3);
+    expect(services).toHaveLength(4);
 
     const offers = services.map((service) => service.offers as Record<string, unknown>);
     expect(offers[0]).toMatchObject({
@@ -213,13 +219,16 @@ describe("services json-ld", () => {
       availability: "https://schema.org/InStock",
       price: 490,
       priceCurrency: "EUR",
-      url: "https://www.jmmcdevsign.com/es/servicios#auditoria",
+      url: "https://www.jmmcdevsign.com/es/servicios/auditoria-frontend-ux",
     });
     // Starting prices are minPrice, never a closed quote.
     expect(offers[1].price).toBeUndefined();
     expect(offers[1].priceSpecification).toMatchObject({ minPrice: 2900, priceCurrency: "EUR" });
     expect(offers[2].price).toBeUndefined();
     expect(offers[2].priceSpecification).toMatchObject({ minPrice: 1900, priceCurrency: "EUR" });
+    expect(offers[3].price).toBeUndefined();
+    expect(offers[3].priceSpecification).toMatchObject({ minPrice: 4900, priceCurrency: "EUR" });
+    expect(offers[3].url).toBe("https://www.jmmcdevsign.com/es/servicios/sistema-full-stack");
     expect(services[0].provider).toEqual({ "@id": "https://www.jmmcdevsign.com/#person" });
   });
 
@@ -228,7 +237,43 @@ describe("services json-ld", () => {
     const services = graph.filter((entry) => entry["@type"] === "Service");
     expect(services[0].name).toBe("Frontend & UX audit");
     expect((services[0].offers as Record<string, unknown>).url).toBe(
-      "https://www.jmmcdevsign.com/en/services#auditoria",
+      "https://www.jmmcdevsign.com/en/services/frontend-ux-audit",
     );
+  });
+});
+
+describe("service package detail seo", () => {
+  it("gives each detail page localized metadata with price, canonical and hreflang", async () => {
+    const { servicePackages } = await import("@/app/lib/service-packages");
+    const fullStack = servicePackages.find((candidate) => candidate.id === "full-stack")!;
+    const es = servicePackageMetadata("es", fullStack);
+    const en = servicePackageMetadata("en", fullStack);
+    expect(es.title).toContain("Sistema full stack");
+    expect(es.title).toContain("4.900");
+    expect(es.description).toContain("Alcance, entregables, proceso, plazos");
+    expect(es.alternates?.canonical).toBe("https://www.jmmcdevsign.com/es/servicios/sistema-full-stack");
+    expect(en.alternates?.canonical).toBe("https://www.jmmcdevsign.com/en/services/full-stack-system");
+    expect(es.alternates?.languages).toEqual({
+      en: "https://www.jmmcdevsign.com/en/services/full-stack-system",
+      es: "https://www.jmmcdevsign.com/es/servicios/sistema-full-stack",
+      "x-default": "https://www.jmmcdevsign.com/es/servicios/sistema-full-stack",
+    });
+    expect(en.title).toContain("Full-stack system");
+    expect(en.title).toContain("€4,900");
+  });
+
+  it("describes the detail page as Service/Offer plus FAQPage and breadcrumb", async () => {
+    const { servicePackages } = await import("@/app/lib/service-packages");
+    const { servicePackageDetails } = await import("@/app/lib/service-package-details");
+    const fullStack = servicePackages.find((candidate) => candidate.id === "full-stack")!;
+    const graph = servicePackageJsonLd("es", fullStack, servicePackageDetails["full-stack"].es)["@graph"] as Array<
+      Record<string, unknown>
+    >;
+    const types = graph.map((entry) => entry["@type"]);
+    expect(types).toEqual(["WebPage", "Service", "FAQPage", "BreadcrumbList"]);
+    const faq = graph[2].mainEntity as Array<Record<string, unknown>>;
+    expect(faq.length).toBeGreaterThanOrEqual(4);
+    expect(faq[0]["@type"]).toBe("Question");
+    expect((faq[0].acceptedAnswer as Record<string, unknown>)["@type"]).toBe("Answer");
   });
 });

@@ -1,13 +1,15 @@
 import type { Locale } from "@/app/lib/i18n";
-import { servicesPath } from "@/app/lib/services-paths";
+import { servicePackageIdFromSlug, servicePackagePath } from "@/app/lib/services-paths";
 
 /**
  * Fixed-scope service packages sold from the landing and /servicios.
  * Prices are the approved mockup figures: the audit is a closed price,
- * the other two are starting prices confirmed in writing before kickoff.
+ * the rest are starting prices confirmed in writing before kickoff.
+ * Full scope, deliverables, process and FAQ per package live in
+ * service-package-details.ts and render on each detail page.
  */
 
-export type ServicePackageId = "auditoria" | "design-system" | "ia-automatizacion";
+export type ServicePackageId = "auditoria" | "design-system" | "ia-automatizacion" | "full-stack";
 
 export type ServicePackageCopy = {
   cta: string;
@@ -162,6 +164,49 @@ export const servicePackages: readonly ServicePackage[] = [
     priceKind: "from",
     scopeValue: "package-ai-automation",
   },
+  {
+    copy: {
+      en: {
+        cta: "Book the full-stack system",
+        deliverable: "Complete system in production: frontend, backend, database and admin",
+        description:
+          "Your whole product built end to end by one senior profile: interface, API, database, authentication, admin panel and deployment, with a closed scope agreed in writing before kickoff.",
+        duration: "6–10 weeks",
+        idealFor: "Founders and teams who need a complete system (MVP or internal tool) without hiring and coordinating separate frontend, backend and database profiles.",
+        includes: [
+          "Frontend: responsive interface in React/Next.js or Angular, accessible by default",
+          "Backend: API, business logic, authentication and roles",
+          "Database: data model, migrations and backups from day one",
+          "Admin panel to manage your content and users without touching code",
+          "Tests, CI and production deployment with documentation and handover",
+        ],
+        name: "Full-stack system",
+        tagline: "Front, back and database: the whole system, one owner",
+      },
+      es: {
+        cta: "Reservar el sistema full stack",
+        deliverable: "Sistema completo en producción: frontend, backend, base de datos y panel de administración",
+        description:
+          "Tu producto entero construido de principio a fin por un perfil senior: interfaz, API, base de datos, autenticación, panel de administración y despliegue, con alcance cerrado acordado por escrito antes de empezar.",
+        duration: "6–10 semanas",
+        idealFor: "Fundadores y equipos que necesitan un sistema completo (MVP o herramienta interna) sin contratar y coordinar perfiles separados de frontend, backend y base de datos.",
+        includes: [
+          "Frontend: interfaz responsive en React/Next.js o Angular, accesible por defecto",
+          "Backend: API, lógica de negocio, autenticación y roles",
+          "Base de datos: modelo de datos, migraciones y copias de seguridad desde el primer día",
+          "Panel de administración para gestionar contenido y usuarios sin tocar código",
+          "Tests, CI y despliegue en producción con documentación y traspaso",
+        ],
+        name: "Sistema full stack",
+        tagline: "Front, back y base de datos: el sistema entero, un responsable",
+      },
+    },
+    id: "full-stack",
+    index: "04",
+    priceEur: 4900,
+    priceKind: "from",
+    scopeValue: "package-full-stack",
+  }
 ];
 
 export function servicePackageById(id: string | null | undefined): ServicePackage | undefined {
@@ -181,9 +226,14 @@ export function formatPackagePrice(servicePackage: ServicePackage, locale: Local
   return locale === "es" ? `desde ${amount}` : `from ${amount}`;
 }
 
-/** Anchor of a package card on the services landing. */
+/** Detail page of a package: scope, deliverables, process, timeline and FAQ. */
 export function servicePackageHref(locale: Locale, servicePackage: ServicePackage): string {
-  return `${servicesPath(locale)}#${servicePackage.id}`;
+  return servicePackagePath(locale, servicePackage.id);
+}
+
+export function servicePackageBySlug(locale: Locale, slug: string): ServicePackage | undefined {
+  const id = servicePackageIdFromSlug(locale, slug);
+  return id ? servicePackageById(id) : undefined;
 }
 
 /**
