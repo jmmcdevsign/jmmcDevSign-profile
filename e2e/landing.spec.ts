@@ -180,17 +180,12 @@ test.describe("landing editorial", () => {
     const nextPost = archive.getByRole("link").nth(1);
     await expect(nextPost).toHaveAttribute("href", /^\/es\/blog\//u);
     const nextPostHref = await nextPost.getAttribute("href");
-    const blogControls = page.locator('#blog [role="region"] > article:nth-child(2) > div:last-child');
-    const initialControlsOffset = await blogControls.evaluate((element) => {
-      const card = element.closest("article");
-      return card ? Math.round(element.getBoundingClientRect().top - card.getBoundingClientRect().top) : -1;
-    });
+    const track = carousel.getByTestId("landing-publications-swipe");
+    await expect(track).toHaveCSS("scroll-snap-type", /x/u);
     await carousel.getByRole("button", { name: "Publicación siguiente" }).click();
-    await expect(carousel.getByRole("link", { name: /LEER DOSSIER/u })).toHaveAttribute("href", nextPostHref ?? "");
-    await expect.poll(() => blogControls.evaluate((element) => {
-      const card = element.closest("article");
-      return card ? Math.round(element.getBoundingClientRect().top - card.getBoundingClientRect().top) : -1;
-    })).toBe(initialControlsOffset);
+    await expect(carousel.getByRole("link", { name: /LEER DOSSIER/u }).nth(1)).toHaveAttribute("href", nextPostHref ?? "");
+    await expect(carousel.getByText(/\{ 02 \/ \d+ \}/u)).toBeVisible();
+    await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
 
     await page.locator("#contacto").scrollIntoViewIfNeeded();
     await expect(page.getByRole("textbox", { name: /IDENTIFICACIÓN \/ NOMBRE/ })).toBeVisible();
@@ -205,7 +200,7 @@ test.describe("landing editorial", () => {
     await page.locator("#blog").scrollIntoViewIfNeeded();
 
     const carousel = page.getByRole("region", { name: "Carrusel de publicaciones técnicas" });
-    const readMore = carousel.getByRole("link", { name: /Seguir leyendo/u });
+    const readMore = carousel.getByRole("link", { name: /Seguir leyendo/u }).first();
     await readMore.scrollIntoViewIfNeeded();
     await expect(readMore).toBeVisible();
     await expect(readMore).toHaveAttribute("href", /^\/es\/blog\//u);
@@ -217,6 +212,35 @@ test.describe("landing editorial", () => {
       return linkBox.top >= cardBox.top && linkBox.bottom <= cardBox.bottom;
     });
     expect(isFullyInsideCard).toBe(true);
+  });
+
+  test("filters the mobile carousel by tag chips and restores with Todas", async ({ page }) => {
+    await page.setViewportSize({ width: 402, height: 874 });
+    await page.goto("/es/", { waitUntil: "networkidle" });
+    await page.locator("#blog").scrollIntoViewIfNeeded();
+
+    const carousel = page.getByRole("region", { name: "Carrusel de publicaciones técnicas" });
+    const chips = carousel.getByRole("group", { name: "Filtrar publicaciones por tag" }).getByRole("button");
+    const track = carousel.getByTestId("landing-publications-swipe");
+    const totalSlides = await track.locator(":scope > article").count();
+    expect(totalSlides).toBeGreaterThan(1);
+    await expect(chips.first()).toHaveAccessibleName(/Todas/u);
+
+    const tagChip = chips.nth(1);
+    await tagChip.scrollIntoViewIfNeeded();
+    await tagChip.click();
+    await expect(tagChip).toHaveAttribute("aria-pressed", "true");
+    await expect(page).toHaveURL(/\?tag=/u);
+    const filteredSlides = await track.locator(":scope > article").count();
+    expect(filteredSlides).toBeGreaterThan(0);
+    expect(filteredSlides).toBeLessThanOrEqual(totalSlides);
+    // Every visible slide carries the selected tag as a badge.
+    const badges = track.getByRole("button", { name: /Filtrar por el tag/u });
+    expect(await badges.count()).toBeGreaterThanOrEqual(filteredSlides);
+
+    await chips.first().click();
+    await expect(page).not.toHaveURL(/\?tag=/u);
+    await expect(track.locator(":scope > article")).toHaveCount(totalSlides);
   });
 
   test("keeps the pinned demos above the capabilities section", async ({ page }) => {

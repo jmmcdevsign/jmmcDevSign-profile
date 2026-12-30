@@ -180,7 +180,16 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           <aside className="grid gap-space-md border-t border-border pt-space-md lg:border-s lg:border-t-0 lg:pt-0 lg:ps-space-md">
             <p className="font-mono text-mono-code uppercase text-accent">{`{ TAGS }`}</p>
             <ul className="flex flex-wrap gap-space-xs" aria-label={labels.tags}>
-              {tags.map((tag) => <li className="border border-border px-space-sm py-space-xs font-mono text-mono-code uppercase text-on-surface-variant" key={tag}>{tag}</li>)}
+              {tags.map((tag) => (
+                <li key={tag}>
+                  <Link
+                    className="inline-flex min-h-10 items-center border border-border px-space-sm font-mono text-mono-code uppercase text-on-surface-variant transition-colors hover:border-accent hover:text-accent active:border-accent active:text-accent"
+                    href={`/${locale}/?tag=${encodeURIComponent(tag)}#blog`}
+                  >
+                    {tag}
+                  </Link>
+                </li>
+              ))}
             </ul>
             <div className="border-t border-border pt-space-md font-mono text-mono-code uppercase text-on-surface-variant">
               <p className="text-accent">{`{ RIGHTS }`}</p>

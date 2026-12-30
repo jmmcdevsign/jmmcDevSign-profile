@@ -528,7 +528,7 @@ function BlogSection({ children }: Readonly<{ children: React.ReactNode }>) {
   const section = landingSections.blog;
 
   return (
-    <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
+    <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface px-margin py-space-2xl [scroll-margin-block-start:var(--landing-header-height)] sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
       <div className="mx-auto grid w-full max-w-[var(--layout-content-max)] gap-space-xl">
         <SectionHeader action={<Link className="font-mono text-mono-code uppercase tracking-[0.12em] text-on-surface-variant transition-colors hover:text-accent" href={localePath("/es/blog/editor", locale)}>{t("{ ACCESO MIEMBROS [✦] }")}</Link>} section={section} />
         {children}
