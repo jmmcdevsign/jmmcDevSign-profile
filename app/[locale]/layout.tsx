@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AnalyticsTracker } from "@/app/[locale]/_components/analytics-tracker";
 import { CookieConsent } from "@/app/[locale]/_components/cookie-consent";
+import { GoogleAnalytics } from "@/app/[locale]/_components/google-analytics";
 import { SiteShell } from "@/app/[locale]/_components/site-shell";
 import { AccountNavigation } from "@/app/[locale]/auth/account-navigation";
 import { AdminNavigation } from "@/app/[locale]/auth/admin-navigation";
@@ -35,6 +36,7 @@ export default async function PublicLayout({
       </SiteShell>
       <CookieConsent />
       <AnalyticsTracker />
+      <GoogleAnalytics />
     </LocaleProvider>
   );
 }
