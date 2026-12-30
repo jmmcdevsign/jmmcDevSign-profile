@@ -6,7 +6,7 @@ import { usePublicCopy } from "@/app/lib/use-public-copy";
 
 import Image from "next/image";
 import Link from "@/app/components/site-link";
-import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
 import { Card } from "@/app/components/ui";
 import { usePrefersReducedMotion } from "@/app/[locale]/_components/use-prefers-reduced-motion";
@@ -69,6 +69,8 @@ const copy = {
     empty: "Sin publicaciones con este tag.",
     filterByTag: (tag: string) => `Filtrar por el tag ${tag}`,
     filterLabel: "Filtrar publicaciones por tag",
+    nextTags: "Ver más tags",
+    previousTags: "Ver tags anteriores",
     results: (count: number) => (count === 1 ? "1 publicación" : `${count} publicaciones`),
     showAll: "Ver todas",
     slide: (index: number, total: number) => `${index} de ${total}`,
@@ -78,6 +80,8 @@ const copy = {
     empty: "No posts with this tag.",
     filterByTag: (tag: string) => `Filter by the ${tag} tag`,
     filterLabel: "Filter posts by tag",
+    nextTags: "Show more tags",
+    previousTags: "Show previous tags",
     results: (count: number) => (count === 1 ? "1 post" : `${count} posts`),
     showAll: "View all",
     slide: (index: number, total: number) => `${index} of ${total}`,
@@ -106,6 +110,26 @@ export function LandingBlogCarousel({ activeTag, onTagChange, posts }: Readonly<
   const [activeIndex, setActiveIndex] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
+  const tagsTrackRef = useRef<HTMLDivElement>(null);
+  const [tagsScroll, setTagsScroll] = useState({ canNext: false, canPrevious: false });
+
+  const updateTagsScroll = useCallback(() => {
+    const track = tagsTrackRef.current;
+    if (!track) return;
+    setTagsScroll({
+      canNext: track.scrollLeft + track.clientWidth < track.scrollWidth - 1,
+      canPrevious: track.scrollLeft > 1,
+    });
+  }, []);
+
+  const scrollTags = (direction: 1 | -1) => {
+    const track = tagsTrackRef.current;
+    if (!track) return;
+    track.scrollBy?.({
+      behavior: shouldReduceMotion ? "auto" : "smooth",
+      left: direction * Math.max(240, track.clientWidth * 0.8),
+    });
+  };
   const dragStart = useRef<{ pointerId: number; scrollLeft: number; x: number } | null>(null);
   const suppressClickUntil = useRef(0);
   const scrollFrame = useRef(0);
@@ -114,6 +138,13 @@ export function LandingBlogCarousel({ activeTag, onTagChange, posts }: Readonly<
   const tags = useMemo(() => collectCarouselTags(posts), [posts]);
   const visiblePosts = useMemo(() => filterCarouselPosts(posts, selectedTag), [posts, selectedTag]);
   const clampedIndex = Math.min(activeIndex, Math.max(0, visiblePosts.length - 1));
+
+  useEffect(() => {
+    updateTagsScroll();
+    window.addEventListener("resize", updateTagsScroll);
+    return () => window.removeEventListener("resize", updateTagsScroll);
+  }, [tags, updateTagsScroll]);
+
 
   if (posts.length === 0) {
     return null;
@@ -210,9 +241,22 @@ export function LandingBlogCarousel({ activeTag, onTagChange, posts }: Readonly<
       role="region"
     >
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-space-sm">
+        <div className="flex min-w-0 max-w-full items-center gap-space-xs lg:flex-1">
+          <button
+            aria-label={labels.previousTags}
+            className="hidden min-h-11 min-w-11 shrink-0 items-center justify-center border border-border text-primary transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-30 lg:inline-flex"
+            data-testid="tags-scroll-previous"
+            disabled={!tagsScroll.canPrevious}
+            onClick={() => scrollTags(-1)}
+            type="button"
+          >
+            ←
+          </button>
         <div
           aria-label={labels.filterLabel}
           className="flex max-w-full min-w-0 snap-x gap-space-xs overflow-x-auto pb-space-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          onScroll={updateTagsScroll}
+          ref={tagsTrackRef}
           role="group"
         >
           <button
@@ -239,6 +283,17 @@ export function LandingBlogCarousel({ activeTag, onTagChange, posts }: Readonly<
               </button>
             );
           })}
+        </div>
+          <button
+            aria-label={labels.nextTags}
+            className="hidden min-h-11 min-w-11 shrink-0 items-center justify-center border border-border text-primary transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-30 lg:inline-flex"
+            data-testid="tags-scroll-next"
+            disabled={!tagsScroll.canNext}
+            onClick={() => scrollTags(1)}
+            type="button"
+          >
+            →
+          </button>
         </div>
         <span aria-atomic="true" className="font-mono text-mono-code uppercase text-on-surface-variant" role="status">
           {labels.results(visiblePosts.length)}

@@ -179,6 +179,25 @@ describe("landing publications carousel", () => {
     expect(readMore[0]).toHaveAttribute("href", "/es/blog/post-1");
   });
 
+  it("shows desktop buttons to scroll the tags row", async () => {
+    const user = userEvent.setup();
+    renderCarousel();
+    const previous = screen.getByTestId("tags-scroll-previous");
+    const next = screen.getByTestId("tags-scroll-next");
+    expect(previous).toHaveClass("hidden", "lg:inline-flex");
+    expect(next).toHaveClass("hidden", "lg:inline-flex");
+    const group = screen.getByRole("group", { name: "Filtrar publicaciones por tag" });
+    Object.defineProperties(group, {
+      clientWidth: { configurable: true, value: 300 },
+      scrollWidth: { configurable: true, value: 900 },
+    });
+    group.scrollBy = vi.fn();
+    fireEvent.scroll(group);
+    expect(next).toBeEnabled();
+    await user.click(next);
+    expect(group.scrollBy).toHaveBeenCalledWith(expect.objectContaining({ left: 240 }));
+  });
+
   it("speaks english in the english landing", () => {
     renderCarousel("en");
     expect(screen.getByRole("button", { name: "All" })).toBeInTheDocument();
