@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { JsonLdScript } from "@/app/components/json-ld";
+import { googleVerificationMetadata } from "@/app/lib/google";
 import { AUTHOR_NAME, SITE_NAME, SITE_ORIGIN, homeMetadata, siteJsonLd } from "@/app/lib/seo";
 import "./globals.css";
 
@@ -36,6 +37,7 @@ export const metadata: Metadata = {
   publisher: AUTHOR_NAME,
   robots: fallback.robots,
   title: fallback.title,
+  verification: googleVerificationMetadata(),
   twitter: { card: "summary_large_image", description: fallback.description ?? undefined, title: fallback.title ?? undefined },
 };
 

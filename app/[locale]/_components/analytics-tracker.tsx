@@ -4,15 +4,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 import { isExcludedPath } from "@/app/lib/analytics";
-import { COOKIE_CONSENT_CHANGED_EVENT, readCookieConsent } from "@/app/lib/cookie-consent";
+import { COOKIE_CONSENT_CHANGED_EVENT, analyticsConsentAccepted } from "@/app/lib/cookie-consent";
 
 const VISIT_KEY = "jmmc-analytics-visit";
-
-function analyticsAccepted(): boolean {
-  const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
-  if (nav.doNotTrack === "1" || nav.globalPrivacyControl) return false;
-  return readCookieConsent(document.cookie)?.categories.analytics === true;
-}
 
 function send(payload: Record<string, unknown>) {
   const body = JSON.stringify(payload);
@@ -42,7 +36,7 @@ export function AnalyticsTracker() {
     if (!pathname || isExcludedPath(pathname)) return;
 
     const trackPageview = () => {
-      if (!analyticsAccepted()) return;
+      if (!analyticsConsentAccepted()) return;
       if (lastTracked.current === pathname) return;
       lastTracked.current = pathname;
       let isVisit = false;
@@ -65,7 +59,7 @@ export function AnalyticsTracker() {
   useEffect(() => {
     if (!pathname || isExcludedPath(pathname)) return;
     const onClick = (event: MouseEvent) => {
-      if (!analyticsAccepted()) return;
+      if (!analyticsConsentAccepted()) return;
       const anchor = (event.target as HTMLElement | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!anchor) return;
       const href = anchor.href;
