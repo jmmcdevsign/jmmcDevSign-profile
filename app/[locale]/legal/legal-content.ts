@@ -9,14 +9,14 @@ const ownerEs = [
   "NIF: 47693391Q.",
   "Domicilio: Calle Daoiz y Velarde 1, 28807 Alcalá de Henares (Madrid), España.",
   "Correo de contacto: hola@jmmcdevsign.com.",
-  "Sitio web: https://www.jmmcdevsign.es",
+  "Sitio web: https://www.jmmcdevsign.com",
 ];
 const ownerEn = [
   "Owner: Juan María Molins Cortés.",
   "Spanish tax ID (NIF): 47693391Q.",
   "Address: Calle Daoiz y Velarde 1, 28807 Alcalá de Henares (Madrid), Spain.",
   "Contact email: hola@jmmcdevsign.com.",
-  "Website: https://www.jmmcdevsign.es",
+  "Website: https://www.jmmcdevsign.com",
 ];
 
 export const legalDocuments: Record<Locale, Record<LegalPageKey, LegalDocument>> = {

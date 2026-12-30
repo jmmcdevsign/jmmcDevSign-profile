@@ -142,8 +142,8 @@ test.describe("post editor and public posts", () => {
     await expect(previous).toHaveCount(0);
 
     await navigation.getByRole("link", { name: "View all posts" }).click();
-    await expect(page).toHaveURL(/\/en\/?#blog$/u);
-    await expect(page.getByRole("region", { name: "Technical publication carousel" })).toBeVisible();
+    await expect(page).toHaveURL(/\/en\/blog$/u);
+    await expect(page.getByRole("heading", { level: 1, name: /Development and technology blog/u })).toBeVisible();
   });
 
   test("persists private revisions, prevents concurrent overwrites, schedules and withdraws a document", async ({ page, editor, browser }) => {
