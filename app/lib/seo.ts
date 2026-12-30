@@ -3,8 +3,9 @@ import type { Metadata, MetadataRoute } from "next";
 import { localizedPostContent, type PostDraft } from "@/app/[locale]/blog/domain";
 import type { Locale } from "@/app/lib/i18n";
 import { legalPath, type LegalPageKey } from "@/app/lib/legal-paths";
-import { servicePackages } from "@/app/lib/service-packages";
-import { servicesPath } from "@/app/lib/services-paths";
+import type { ServicePackageDetail } from "@/app/lib/service-package-details";
+import { formatPackagePrice, servicePackages, type ServicePackage } from "@/app/lib/service-packages";
+import { servicePackagePath, servicesPath } from "@/app/lib/services-paths";
 
 /**
  * Canonical origin for every public URL. jmmcdevsign.com is the primary domain
@@ -248,12 +249,12 @@ export function demoMetadata(locale: Locale, slug: DemoSlug): Metadata {
 const SERVICES_COPY: Record<Locale, { title: string; description: string }> = {
   en: {
     description:
-      "Fixed-scope packages by Juanma Molins: frontend & UX audit for €490, design system from €2,900 and AI automation from €1,900. Known price, closed scope, book online.",
+      "Fixed-scope packages by Juanma Molins: frontend & UX audit for €490, AI automation from €1,900, design system from €2,900 and full-stack system from €4,900. Known price, closed scope, book online.",
     title: `Services and packages | ${AUTHOR_NAME}`,
   },
   es: {
     description:
-      "Paquetes de alcance cerrado de Juanma Molins: auditoría frontend y UX por 490 €, design system desde 2.900 € e IA y automatización desde 1.900 €. Precio conocido y reserva online.",
+      "Paquetes de alcance cerrado de Juanma Molins: auditoría frontend y UX por 490 €, IA y automatización desde 1.900 €, design system desde 2.900 € y sistema full stack desde 4.900 €. Precio conocido y reserva online.",
     title: `Servicios y paquetes | ${AUTHOR_NAME}`,
   },
 };
@@ -263,6 +264,25 @@ export function servicesMetadata(locale: Locale): Metadata {
     ...SERVICES_COPY[locale],
     locale,
     paths: { en: servicesPath("en"), es: servicesPath("es") },
+  });
+}
+
+/** Detail page metadata per package, with its price in title and description. */
+export function servicePackageMetadata(locale: Locale, servicePackage: ServicePackage): Metadata {
+  const copy = servicePackage.copy[locale];
+  const price = formatPackagePrice(servicePackage, locale);
+  const description =
+    locale === "es"
+      ? `${copy.name} (${price}, ${copy.duration}): ${copy.tagline}. Alcance, entregables, proceso, plazos y preguntas frecuentes, con reserva online.`
+      : `${copy.name} (${price}, ${copy.duration}): ${copy.tagline}. Scope, deliverables, process, timeline and FAQ, with online booking.`;
+  return pageMetadata({
+    description,
+    locale,
+    paths: {
+      en: servicePackagePath("en", servicePackage.id),
+      es: servicePackagePath("es", servicePackage.id),
+    },
+    title: `${copy.name} — ${price} | ${AUTHOR_NAME}`,
   });
 }
 
@@ -309,6 +329,12 @@ export function buildSitemapEntries(posts: readonly PostDraft[]): MetadataRoute.
     ...sitemapEntry(
       { en: servicesPath("en"), es: servicesPath("es") },
       { changeFrequency: "monthly", priority: 0.9 },
+    ),
+    ...servicePackages.flatMap((servicePackage) =>
+      sitemapEntry(
+        { en: servicePackagePath("en", servicePackage.id), es: servicePackagePath("es", servicePackage.id) },
+        { changeFrequency: "monthly", priority: 0.8 },
+      ),
     ),
     ...sitemapEntry({ en: "/en/demos", es: "/es/demos" }, { changeFrequency: "monthly", priority: 0.7 }),
     ...DEMO_SLUGS.flatMap((slug) =>
@@ -560,11 +586,47 @@ export function blogPostJsonLd({ locale, post, coverSrc }: BlogPostJsonLdInput):
 }
 
 /**
- * Services landing graph: one Service per package with its Offer.
- * The audit carries a closed `price`; starting prices use
- * `priceSpecification.minPrice` so search engines do not read them
- * as a fixed quote.
+ * One Service with its Offer. The audit carries a closed `price`;
+ * starting prices use `priceSpecification.minPrice` so search engines
+ * do not read them as a fixed quote. The Offer URL is the detail page.
  */
+function serviceJsonLdEntry(locale: Locale, servicePackage: ServicePackage) {
+  const copy = servicePackage.copy[locale];
+  const offerUrl = absoluteUrl(servicePackagePath(locale, servicePackage.id));
+  return {
+    "@id": offerUrl,
+    "@type": "Service",
+    areaServed: { "@type": "Country", name: "ES" },
+    description: copy.description,
+    name: copy.name,
+    offers: {
+      "@type": "Offer",
+      availability: "https://schema.org/InStock",
+      description:
+        servicePackage.priceKind === "fixed"
+          ? copy.deliverable
+          : locale === "es"
+            ? `Precio desde. ${copy.deliverable}`
+            : `Starting price. ${copy.deliverable}`,
+      priceCurrency: "EUR",
+      ...(servicePackage.priceKind === "fixed"
+        ? { price: servicePackage.priceEur }
+        : {
+            priceSpecification: {
+              "@type": "PriceSpecification",
+              minPrice: servicePackage.priceEur,
+              priceCurrency: "EUR",
+            },
+          }),
+      url: offerUrl,
+    },
+    provider: { "@id": PERSON_ID },
+    serviceType: copy.name,
+    url: offerUrl,
+  };
+}
+
+/** Services landing graph: one Service per package with its Offer. */
 export function servicesJsonLd(locale: Locale): JsonLd {
   const url = absoluteUrl(servicesPath(locale));
   return {
@@ -579,44 +641,50 @@ export function servicesJsonLd(locale: Locale): JsonLd {
         name: SERVICES_COPY[locale].title,
         url,
       },
-      ...servicePackages.map((servicePackage) => {
-        const copy = servicePackage.copy[locale];
-        const offerUrl = `${url}#${servicePackage.id}`;
-        return {
-          "@id": offerUrl,
-          "@type": "Service",
-          areaServed: { "@type": "Country", name: "ES" },
-          description: copy.description,
-          name: copy.name,
-          offers: {
-            "@type": "Offer",
-            availability: "https://schema.org/InStock",
-            description:
-              servicePackage.priceKind === "fixed"
-                ? copy.deliverable
-                : locale === "es"
-                  ? `Precio desde. ${copy.deliverable}`
-                  : `Starting price. ${copy.deliverable}`,
-            priceCurrency: "EUR",
-            ...(servicePackage.priceKind === "fixed"
-              ? { price: servicePackage.priceEur }
-              : {
-                  priceSpecification: {
-                    "@type": "PriceSpecification",
-                    minPrice: servicePackage.priceEur,
-                    priceCurrency: "EUR",
-                  },
-                }),
-            url: offerUrl,
-          },
-          provider: { "@id": PERSON_ID },
-          serviceType: copy.name,
-          url: offerUrl,
-        };
-      }),
+      ...servicePackages.map((servicePackage) => serviceJsonLdEntry(locale, servicePackage)),
       breadcrumbJsonLd([
         { name: locale === "es" ? "Inicio" : "Home", path: `/${locale}` },
         { name: locale === "es" ? "Servicios" : "Services", path: servicesPath(locale) },
+      ]),
+    ],
+  };
+}
+
+/** Package detail graph: WebPage, Service/Offer, FAQ and breadcrumb. */
+export function servicePackageJsonLd(
+  locale: Locale,
+  servicePackage: ServicePackage,
+  detail: ServicePackageDetail,
+): JsonLd {
+  const copy = servicePackage.copy[locale];
+  const url = absoluteUrl(servicePackagePath(locale, servicePackage.id));
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@id": url,
+        "@type": "WebPage",
+        description: copy.description,
+        inLanguage: locale,
+        isPartOf: { "@id": WEBSITE_ID },
+        name: `${copy.name} — ${formatPackagePrice(servicePackage, locale)}`,
+        url,
+      },
+      serviceJsonLdEntry(locale, servicePackage),
+      {
+        "@id": `${url}#faq`,
+        "@type": "FAQPage",
+        inLanguage: locale,
+        mainEntity: detail.faqs.map((faq) => ({
+          "@type": "Question",
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+          name: faq.question,
+        })),
+      },
+      breadcrumbJsonLd([
+        { name: locale === "es" ? "Inicio" : "Home", path: `/${locale}` },
+        { name: locale === "es" ? "Servicios" : "Services", path: servicesPath(locale) },
+        { name: copy.name, path: servicePackagePath(locale, servicePackage.id) },
       ]),
     ],
   };
