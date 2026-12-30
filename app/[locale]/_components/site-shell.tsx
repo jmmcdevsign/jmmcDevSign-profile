@@ -101,9 +101,14 @@ function StandardSiteShell({ accountMenu, adminLink, mobileAdminItem, children }
             <a className="text-on-surface-variant hover:text-primary" href="mailto:hola@jmmcdevsign.com">
               hola@jmmcdevsign.com
             </a>
+            <Link
+              className="text-on-surface-variant hover:text-primary"
+              href={localePath("/blog", locale)}
+            >
+              Blog</Link>
             <a
               className="text-on-surface-variant hover:text-primary"
-              href="https://www.jmmcdevsign.es/es/"
+              href="https://www.jmmcdevsign.com/es"
               rel="noreferrer"
               target="_blank"
             >
