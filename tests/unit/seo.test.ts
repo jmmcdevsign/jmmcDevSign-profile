@@ -13,6 +13,8 @@ import {
   privateMetadata,
   profilePageJsonLd,
   serializeJsonLd,
+  servicesJsonLd,
+  servicesMetadata,
   siteJsonLd,
 } from "@/app/lib/seo";
 import { POST_FIXTURES } from "@/tests/fixtures/post-fixtures";
@@ -57,6 +59,20 @@ describe("seo metadata", () => {
     expect(en.alternates?.canonical).toBe("https://www.jmmcdevsign.com/en/demos/agent-builder");
   });
 
+  it("services landing gets localized metadata with prices and hreflang", () => {
+    const es = servicesMetadata("es");
+    const en = servicesMetadata("en");
+    expect(es.title).toContain("Servicios");
+    expect(es.description).toContain("490");
+    expect(es.alternates?.canonical).toBe("https://www.jmmcdevsign.com/es/servicios");
+    expect(en.alternates?.canonical).toBe("https://www.jmmcdevsign.com/en/services");
+    expect(es.alternates?.languages).toEqual({
+      en: "https://www.jmmcdevsign.com/en/services",
+      es: "https://www.jmmcdevsign.com/es/servicios",
+      "x-default": "https://www.jmmcdevsign.com/es/servicios",
+    });
+  });
+
   it("private surfaces are noindex without a canonical", () => {
     const metadata = privateMetadata("Acceso");
     expect(metadata.robots).toMatchObject({ follow: false, index: false });
@@ -84,6 +100,8 @@ describe("robots, sitemap and manifest", () => {
     expect(urls).toContain("https://www.jmmcdevsign.com/en/blog");
     expect(urls).toContain(`https://www.jmmcdevsign.com/es/blog/${publishedPost.slug}`);
     expect(urls).toContain(`https://www.jmmcdevsign.com/en/blog/${publishedPost.slug}`);
+    expect(urls).toContain("https://www.jmmcdevsign.com/es/servicios");
+    expect(urls).toContain("https://www.jmmcdevsign.com/en/services");
     expect(urls).toContain("https://www.jmmcdevsign.com/es/aviso-legal");
     expect(urls).toContain("https://www.jmmcdevsign.com/en/legal-notice");
     expect(urls.some((url) => url.includes("/login") || url.includes("/editor") || url.includes("/admin"))).toBe(false);
@@ -180,5 +198,37 @@ describe("json-ld", () => {
       "abc123XYZ_-",
     ]);
     expect(serializeJsonLd({ name: "</script>" })).not.toContain("</script>");
+  });
+});
+
+describe("services json-ld", () => {
+  it("describes each package as a Service with its Offer", () => {
+    const graph = servicesJsonLd("es")["@graph"] as Array<Record<string, unknown>>;
+    const services = graph.filter((entry) => entry["@type"] === "Service");
+    expect(services).toHaveLength(3);
+
+    const offers = services.map((service) => service.offers as Record<string, unknown>);
+    expect(offers[0]).toMatchObject({
+      "@type": "Offer",
+      availability: "https://schema.org/InStock",
+      price: 490,
+      priceCurrency: "EUR",
+      url: "https://www.jmmcdevsign.com/es/servicios#auditoria",
+    });
+    // Starting prices are minPrice, never a closed quote.
+    expect(offers[1].price).toBeUndefined();
+    expect(offers[1].priceSpecification).toMatchObject({ minPrice: 2900, priceCurrency: "EUR" });
+    expect(offers[2].price).toBeUndefined();
+    expect(offers[2].priceSpecification).toMatchObject({ minPrice: 1900, priceCurrency: "EUR" });
+    expect(services[0].provider).toEqual({ "@id": "https://www.jmmcdevsign.com/#person" });
+  });
+
+  it("localizes names and URLs in English", () => {
+    const graph = servicesJsonLd("en")["@graph"] as Array<Record<string, unknown>>;
+    const services = graph.filter((entry) => entry["@type"] === "Service");
+    expect(services[0].name).toBe("Frontend & UX audit");
+    expect((services[0].offers as Record<string, unknown>).url).toBe(
+      "https://www.jmmcdevsign.com/en/services#auditoria",
+    );
   });
 });

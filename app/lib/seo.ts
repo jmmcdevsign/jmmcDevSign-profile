@@ -3,6 +3,8 @@ import type { Metadata, MetadataRoute } from "next";
 import { localizedPostContent, type PostDraft } from "@/app/[locale]/blog/domain";
 import type { Locale } from "@/app/lib/i18n";
 import { legalPath, type LegalPageKey } from "@/app/lib/legal-paths";
+import { servicePackages } from "@/app/lib/service-packages";
+import { servicesPath } from "@/app/lib/services-paths";
 
 /**
  * Canonical origin for every public URL. jmmcdevsign.com is the primary domain
@@ -243,6 +245,27 @@ export function demoMetadata(locale: Locale, slug: DemoSlug): Metadata {
   });
 }
 
+const SERVICES_COPY: Record<Locale, { title: string; description: string }> = {
+  en: {
+    description:
+      "Fixed-scope packages by Juanma Molins: frontend & UX audit for €490, design system from €2,900 and AI automation from €1,900. Known price, closed scope, book online.",
+    title: `Services and packages | ${AUTHOR_NAME}`,
+  },
+  es: {
+    description:
+      "Paquetes de alcance cerrado de Juanma Molins: auditoría frontend y UX por 490 €, design system desde 2.900 € e IA y automatización desde 1.900 €. Precio conocido y reserva online.",
+    title: `Servicios y paquetes | ${AUTHOR_NAME}`,
+  },
+};
+
+export function servicesMetadata(locale: Locale): Metadata {
+  return pageMetadata({
+    ...SERVICES_COPY[locale],
+    locale,
+    paths: { en: servicesPath("en"), es: servicesPath("es") },
+  });
+}
+
 export function legalSeoMetadata(locale: Locale, key: LegalPageKey, title: string, description: string): Metadata {
   return pageMetadata({
     description,
@@ -283,6 +306,10 @@ export function buildSitemapEntries(posts: readonly PostDraft[]): MetadataRoute.
   const entries: SitemapEntry[] = [
     ...sitemapEntry({ en: "/en", es: "/es" }, { changeFrequency: "weekly", priority: 1 }),
     ...sitemapEntry({ en: "/en/blog", es: "/es/blog" }, { changeFrequency: "weekly", priority: 0.9 }),
+    ...sitemapEntry(
+      { en: servicesPath("en"), es: servicesPath("es") },
+      { changeFrequency: "monthly", priority: 0.9 },
+    ),
     ...sitemapEntry({ en: "/en/demos", es: "/es/demos" }, { changeFrequency: "monthly", priority: 0.7 }),
     ...DEMO_SLUGS.flatMap((slug) =>
       sitemapEntry({ en: `/en/demos/${slug}`, es: `/es/demos/${slug}` }, { changeFrequency: "monthly", priority: 0.6 }),
@@ -527,6 +554,69 @@ export function blogPostJsonLd({ locale, post, coverSrc }: BlogPostJsonLdInput):
         { name: locale === "es" ? "Inicio" : "Home", path: `/${locale}` },
         { name: "Blog", path: `/${locale}/blog` },
         { name: content.title, path: `/${locale}/blog/${post.slug}` },
+      ]),
+    ],
+  };
+}
+
+/**
+ * Services landing graph: one Service per package with its Offer.
+ * The audit carries a closed `price`; starting prices use
+ * `priceSpecification.minPrice` so search engines do not read them
+ * as a fixed quote.
+ */
+export function servicesJsonLd(locale: Locale): JsonLd {
+  const url = absoluteUrl(servicesPath(locale));
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@id": url,
+        "@type": "WebPage",
+        description: SERVICES_COPY[locale].description,
+        inLanguage: locale,
+        isPartOf: { "@id": WEBSITE_ID },
+        name: SERVICES_COPY[locale].title,
+        url,
+      },
+      ...servicePackages.map((servicePackage) => {
+        const copy = servicePackage.copy[locale];
+        const offerUrl = `${url}#${servicePackage.id}`;
+        return {
+          "@id": offerUrl,
+          "@type": "Service",
+          areaServed: { "@type": "Country", name: "ES" },
+          description: copy.description,
+          name: copy.name,
+          offers: {
+            "@type": "Offer",
+            availability: "https://schema.org/InStock",
+            description:
+              servicePackage.priceKind === "fixed"
+                ? copy.deliverable
+                : locale === "es"
+                  ? `Precio desde. ${copy.deliverable}`
+                  : `Starting price. ${copy.deliverable}`,
+            priceCurrency: "EUR",
+            ...(servicePackage.priceKind === "fixed"
+              ? { price: servicePackage.priceEur }
+              : {
+                  priceSpecification: {
+                    "@type": "PriceSpecification",
+                    minPrice: servicePackage.priceEur,
+                    priceCurrency: "EUR",
+                  },
+                }),
+            url: offerUrl,
+          },
+          provider: { "@id": PERSON_ID },
+          serviceType: copy.name,
+          url: offerUrl,
+        };
+      }),
+      breadcrumbJsonLd([
+        { name: locale === "es" ? "Inicio" : "Home", path: `/${locale}` },
+        { name: locale === "es" ? "Servicios" : "Services", path: servicesPath(locale) },
       ]),
     ],
   };

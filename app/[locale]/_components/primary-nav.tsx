@@ -10,6 +10,7 @@ import { usePathname } from "next/navigation";
 
 const primaryNavItems = [
   { href: "/es/", label: "Inicio" },
+  { href: "/es/servicios", label: "Servicios" },
   { href: "/es/demos", label: "Demos" },
   { href: "/es/blog/editor", label: "Editor" },
 ] as const;
@@ -21,7 +22,9 @@ function normalizePath(pathname: string) {
 export function PrimaryNav({ adminLink }: { adminLink?: React.ReactNode } = {}) {
   const locale = useLocale();
   const t = usePublicCopy();
-  const pathname = normalizePath(usePathname().replace(/^\/en(?=\/|$)/, "/es"));
+  const pathname = normalizePath(
+    usePathname().replace(/^\/en(?=\/|$)/, "/es").replace(/^\/es\/services(?=\/|$)/, "/es/servicios"),
+  );
   return (
     <nav aria-label={t("Navegación principal")} className="hidden items-center gap-space-lg lg:flex">
       {primaryNavItems.map((item) => {

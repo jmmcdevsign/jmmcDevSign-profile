@@ -15,6 +15,7 @@ import { LegalLinks } from "@/app/[locale]/_components/legal-links";
 import { MobileMenu } from "@/app/[locale]/_components/mobile-menu";
 import { PrimaryNav } from "@/app/[locale]/_components/primary-nav";
 import { ThemeSelector } from "@/app/[locale]/_components/theme-selector";
+import { servicesPath } from "@/app/lib/services-paths";
 
 type SiteShellProps = Readonly<{
   accountMenu?: React.ReactNode;
@@ -101,6 +102,11 @@ function StandardSiteShell({ accountMenu, adminLink, mobileAdminItem, children }
             <a className="text-on-surface-variant hover:text-primary" href="mailto:hola@jmmcdevsign.com">
               hola@jmmcdevsign.com
             </a>
+            <Link
+              className="text-on-surface-variant hover:text-primary"
+              href={servicesPath(locale)}
+            >
+              {t("Servicios")}</Link>
             <Link
               className="text-on-surface-variant hover:text-primary"
               href={localePath("/blog", locale)}
