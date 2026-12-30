@@ -1,0 +1,85 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next/link", () => ({
+  useLinkStatus: () => ({ pending: false }),
+  default: ({ children, href, ...props }: { children: React.ReactNode; href: string }) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
+}));
+
+import { ServicePackages, ServicesLanding } from "@/app/[locale]/_components/service-packages";
+
+describe("service packages section", () => {
+  it("shows the three packages with prices and links to the services landing in Spanish", () => {
+    render(<ServicePackages locale="es" />);
+
+    expect(screen.getByRole("heading", { name: "Auditoría frontend y UX" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Design System" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "IA y automatización" })).toBeInTheDocument();
+    expect(screen.getByText(/^490\s€$/u)).toBeInTheDocument();
+    expect(screen.getByText(/^desde 2\.900\s€$/u)).toBeInTheDocument();
+    expect(screen.getByText(/^desde 1\.900\s€$/u)).toBeInTheDocument();
+
+    const viewLinks = screen.getAllByRole("link", { name: /Ver paquete/u });
+    expect(viewLinks.map((link) => link.getAttribute("href"))).toEqual([
+      "/es/servicios#auditoria",
+      "/es/servicios#design-system",
+      "/es/servicios#ia-automatizacion",
+    ]);
+  });
+
+  it("shows the packages in English with euro prices", () => {
+    render(<ServicePackages locale="en" />);
+
+    expect(screen.getByRole("heading", { name: "Frontend & UX audit" })).toBeInTheDocument();
+    expect(screen.getByText("€490")).toBeInTheDocument();
+    expect(screen.getByText("from €2,900")).toBeInTheDocument();
+    expect(screen.getByText("from €1,900")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /View package/u })[0]).toHaveAttribute(
+      "href",
+      "/en/services#auditoria",
+    );
+  });
+});
+
+describe("services landing", () => {
+  it("renders hero, booking CTAs prefilled per package and process in Spanish", () => {
+    render(<ServicesLanding locale="es" />);
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Servicios con alcance cerrado y precio conocido" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Reservar la auditoría/u })).toHaveAttribute(
+      "href",
+      "/es?paquete=auditoria#contacto",
+    );
+    expect(screen.getByRole("link", { name: /Reservar el design system/u })).toHaveAttribute(
+      "href",
+      "/es?paquete=design-system#contacto",
+    );
+    expect(screen.getByRole("link", { name: /Reservar la automatización/u })).toHaveAttribute(
+      "href",
+      "/es?paquete=ia-automatizacion#contacto",
+    );
+    expect(screen.getAllByRole("link", { name: "Reservar una llamada" })[0]).toHaveAttribute("href", "/es#contacto");
+    expect(screen.getByRole("heading", { name: "De la reserva a la entrega" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Casos y proyectos/u })).toHaveAttribute("href", "/es/#proyectos");
+    expect(screen.getByRole("link", { name: /Demos interactivas/u })).toHaveAttribute("href", "/es/demos");
+  });
+
+  it("renders the English landing with localized booking links", () => {
+    render(<ServicesLanding locale="en" />);
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Services with a closed scope and a known price" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Book the audit/u })).toHaveAttribute(
+      "href",
+      "/en?paquete=auditoria#contacto",
+    );
+    expect(screen.getAllByRole("link", { name: "Book a call" })[0]).toHaveAttribute("href", "/en#contacto");
+  });
+});

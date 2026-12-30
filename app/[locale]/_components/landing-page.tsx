@@ -17,7 +17,8 @@ import { HeroStar, LandingHeroTransition } from "@/app/[locale]/_components/land
 import { LandingMotionLink } from "@/app/[locale]/_components/landing-motion-link";
 import { LandingProjects, type LandingProject } from "@/app/[locale]/_components/landing-projects";
 import { LandingCases } from "@/app/[locale]/_components/landing-cases";
-import { LandingServices, type LandingService } from "@/app/[locale]/_components/landing-services";
+import { ServicePackages, servicesLandingCopy } from "@/app/[locale]/_components/service-packages";
+import { servicesPath } from "@/app/lib/services-paths";
 import { LandingTrajectory, type TrajectoryEntry } from "@/app/[locale]/_components/landing-trajectory";
 import { LandingUtcClock } from "@/app/[locale]/_components/landing-utc-clock";
 import {
@@ -223,29 +224,6 @@ const projects: readonly LandingProject[] = [
     description: "Web corporativa de imprenta offset y digital: diseño gráfico y web, gran formato, rotulación, papelería e imagen corporativa para empresas.",
     name: "Servegraf",
     stack: ["Angular", "JavaScript", "HTML5"],
-  },
-];
-
-const services: readonly LandingService[] = [
-  {
-    description: "Desarrollo frontend senior con Angular, React y Next.js, design systems en Storybook e interfaces accesibles y de alto rendimiento, con capacidad fullstack para llevar el producto a producción.",
-    index: "01",
-    title: "Desarrollo Web Fullstack",
-  },
-  {
-    description: "Automatización inteligente con Claude, MCP, Skills y Agents. Integro IA en flujos de trabajo reales para optimizar procesos, conectar herramientas y potenciar la productividad de tu negocio.",
-    index: "02",
-    title: "IA y Automatización",
-  },
-  {
-    description: "Diseño y gestión de infraestructura cloud con Docker, AWS y CI/CD. Automatización de deploys, escalado y monitorización para entornos de producción.",
-    index: "03",
-    title: "Infraestructura DevOps",
-  },
-  {
-    description: "Acompaño a equipos de producto desde la estrategia técnica hasta la entrega: arquitectura frontend, code review, design systems y decisiones UX orientadas a impacto de negocio.",
-    index: "04",
-    title: "Consultoría Técnica",
   },
 ];
 
@@ -509,14 +487,25 @@ function ProjectsSection() {
 }
 
 function ServicesSection() {
-  const t = usePublicCopy();
+  const locale = useLocale();
   const section = landingSections.servicios;
 
   return (
-    <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface-container-lowest px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
+    <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface-container-lowest px-margin py-space-2xl [scroll-margin-block-start:var(--landing-header-height)] sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
       <div className="mx-auto grid w-full max-w-[var(--layout-content-max)] gap-space-xl">
-        <SectionHeader aside="{ CONTRACTS / CLEAR SCOPE / REAL DELIVERY }" section={section} />
-        <LandingServices services={services.map((service) => ({ ...service, title: t(service.title), description: t(service.description) }))} />
+        <SectionHeader
+          action={
+            <Link
+              className="font-mono text-mono-code uppercase tracking-[0.12em] text-on-surface-variant transition-colors hover:text-accent"
+              href={servicesPath(locale)}
+            >
+              {servicesLandingCopy[locale].allPackages}
+            </Link>
+          }
+          aside="{ CONTRACTS / CLEAR SCOPE / REAL DELIVERY }"
+          section={section}
+        />
+        <ServicePackages locale={locale} />
       </div>
     </section>
   );
@@ -588,6 +577,7 @@ function ContactSection() {
 }
 
 function LandingFooter() {
+  const locale = useLocale();
   const t = usePublicCopy();
   return (
     <footer className="bg-surface px-margin py-space-lg sm:px-margin-tablet lg:px-margin-desktop">
@@ -596,7 +586,15 @@ function LandingFooter() {
         <span className="sm:justify-self-center">{"{ STATUS: ALL SYSTEMS OPERATIONAL ✦ }"}</span>
         <a className="transition-colors hover:text-primary sm:justify-self-end" href="mailto:hola@jmmcdevsign.com">hola@jmmcdevsign.com</a>
       </div>
-      <LegalLinks className="mt-space-md justify-center sm:justify-start" />
+      <div className="mt-space-md flex flex-wrap items-center justify-center gap-space-md sm:justify-start">
+        <Link
+          className="font-mono text-mono-code uppercase tracking-[0.12em] text-on-surface-variant transition-colors hover:text-accent"
+          href={servicesPath(locale)}
+        >
+          {t("Servicios")}
+        </Link>
+        <LegalLinks />
+      </div>
     </footer>
   );
 }
