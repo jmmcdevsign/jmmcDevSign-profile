@@ -93,12 +93,12 @@ test.describe("post editor and public posts", () => {
     await blog.scrollIntoViewIfNeeded();
 
     const carousel = blog.getByRole("region", { name: "Carrusel de publicaciones técnicas" });
-    const dossier = carousel.getByRole("link", { name: /LEER DOSSIER/u });
+    const dossiers = carousel.getByRole("link", { name: /LEER DOSSIER/u });
     const next = carousel.getByRole("button", { name: "Publicación siguiente" });
     const archiveOrder = [...weeklyPosts.map(({ slug }) => slug), thirdPublishedSlug, secondPublishedSlug, publishedSlug];
     for (const [index, slug] of archiveOrder.entries()) {
       if (index > 0) await next.click();
-      await expect(dossier).toHaveAttribute("href", `/es/blog/${slug}`);
+      await expect(dossiers.nth(index)).toHaveAttribute("href", `/es/blog/${slug}`);
     }
     await expect(carousel.getByRole("img", { name: publishedCoverAlt, exact: true })).toHaveCSS("filter", "none");
     await expect(page.locator('a[href="/es/blog/editor"]')).toBeVisible();

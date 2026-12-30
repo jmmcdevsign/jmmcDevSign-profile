@@ -43,6 +43,12 @@ describe("public blog post route", () => {
     expect(screen.getByRole("link", { name: "[ VOLVER AL PORTFOLIO ]" })).toHaveAttribute("href", "/es/");
     expect(screen.getByRole("link", { name: "Ver todas las publicaciones" })).toHaveAttribute("href", "/es/blog");
     expect(screen.queryByRole("link", { name: /^Publicación (anterior|siguiente)/u })).not.toBeInTheDocument();
+    // Tag badges link to the landing carousel filtered by that tag.
+    expect(screen.getByRole("link", { name: "arquitectura" })).toHaveAttribute("href", "/es/?tag=arquitectura#blog");
+    expect(screen.getByRole("link", { name: "sistemas distribuidos" })).toHaveAttribute(
+      "href",
+      "/es/?tag=sistemas%20distribuidos#blog",
+    );
     expect(screen.queryByText("POST EDITOR")).not.toBeInTheDocument();
   });
 

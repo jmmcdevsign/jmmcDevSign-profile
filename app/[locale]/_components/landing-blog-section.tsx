@@ -3,10 +3,10 @@ import { connection } from "next/server";
 
 import { calculatePostTelemetry, localizedPostContent, type CoverAsset, type PostDraft } from "@/app/[locale]/blog/domain";
 import { publicPostRepository } from "@/app/[locale]/blog/repositories/public-post-repository";
-import { LandingBlogCarousel, type LandingCarouselPost } from "@/app/[locale]/_components/landing-blog-carousel";
-import { LandingBlogList } from "@/app/[locale]/_components/landing-blog-list";
+import type { LandingCarouselPost } from "@/app/[locale]/_components/landing-blog-carousel";
+import { LandingBlogExplorer } from "@/app/[locale]/_components/landing-blog-explorer";
 import { EmptyState } from "@/app/components/ui";
-import { isLocale, localePath, type Locale } from "@/app/lib/i18n";
+import { isLocale, type Locale } from "@/app/lib/i18n";
 import { publicText } from "@/app/lib/public-messages";
 import { readSupabaseRuntimeEnv } from "@/app/lib/supabase/env";
 
@@ -27,6 +27,14 @@ function formatReadingTime(bodyMarkdown: string): string {
   return `${String(readingMinutes).padStart(2, "0")} MIN`;
 }
 
+/** Same embeds the markdown renderer turns into the custom video player. */
+const VIDEO_EMBED_PATTERN =
+  /^\s*::youtube\[[A-Za-z0-9_-]{6,20}\]\s*$|^\s*https?:\/\/(?:(?:www\.|m\.)?youtube(?:-nocookie)?\.com\/(?:shorts\/|watch\?v=|embed\/|live\/)|youtu\.be\/)[A-Za-z0-9_-]{6,20}(?:[?&][^\s]*)?\s*$/imu;
+
+export function postHasVideo(bodyMarkdown: string): boolean {
+  return bodyMarkdown.split("\n").some((line) => VIDEO_EMBED_PATTERN.test(line));
+}
+
 export function mapLandingCarouselPost(post: PostDraft, cover: CoverAsset | undefined, locale: Locale): LandingCarouselPost {
   const content = localizedPostContent(post, locale);
   // Posts without an English version keep the legacy dictionary translation.
@@ -35,6 +43,7 @@ export function mapLandingCarouselPost(post: PostDraft, cover: CoverAsset | unde
 
   return {
     category: legacy(post.english?.category, content.category),
+    hasVideo: postHasVideo(content.bodyMarkdown),
     date: formatLandingPostDate(locale, post.publishedAt),
     description: legacy(post.english?.excerpt, content.excerpt),
     href: `/blog/${post.slug}`,
@@ -42,6 +51,7 @@ export function mapLandingCarouselPost(post: PostDraft, cover: CoverAsset | unde
     image: cover?.src ?? FALLBACK_COVER_SRC,
     imageAlt: content.coverAlt ?? (cover ? publicText(locale, cover.alt) : legacy(post.english?.title, content.title)),
     readingTime: formatReadingTime(content.bodyMarkdown),
+    tags: [...new Set(content.tags.map((tag) => tag.trim()).filter(Boolean))],
     title: legacy(post.english?.title, content.title),
   };
 }
@@ -86,12 +96,5 @@ export async function LandingBlogArchive({ params }: Readonly<{ params: Promise<
     return <EmptyState message={publicText(locale, "Todavía no hay publicaciones en el archivo.")} title={publicText(locale, "Archivo de publicaciones")} />;
   }
 
-  return (
-    <>
-      <LandingBlogCarousel posts={posts} />
-      <LandingBlogList
-        items={posts.map((post) => ({ href: localePath(post.href, locale), id: post.id, meta: `${post.category} / ${post.readingTime}`, title: post.title }))}
-      />
-    </>
-  );
+  return <LandingBlogExplorer posts={posts} />;
 }
