@@ -14,4 +14,11 @@ describe("design token foundation", () => {
     expect(stylesheet).toContain("--font-headline:");
     expect(stylesheet).toContain("--font-mono:");
   });
+
+  it("underlines every select and text selection in orange", () => {
+    const stylesheet = readFileSync(path.resolve(process.cwd(), "app/globals.css"), "utf8");
+
+    expect(stylesheet).toMatch(/select\s*\{\s*box-shadow: inset 0 -2px 0 var\(--sys-color-accent\);/u);
+    expect(stylesheet).toMatch(/::selection\s*\{[^}]*text-decoration-color: var\(--sys-color-accent\);/u);
+  });
 });
