@@ -2,6 +2,7 @@ import Link from "@/app/components/site-link";
 import { Card, CardContent, CardFooter, CardHeader, CardMeta, CardTitle } from "@/app/components/ui";
 import type { Locale } from "@/app/lib/i18n";
 import { servicePackageDetails } from "@/app/lib/service-package-details";
+import { servicesFaqs } from "@/app/lib/services-faq";
 import { servicesPath } from "@/app/lib/services-paths";
 import {
   formatPackagePrice,
@@ -20,8 +21,8 @@ const cardCopy = {
     featured: "Start here",
     idealFor: "Ideal for",
     includes: "Includes",
-    viewDetail: "View full detail",
-    viewPackage: "View package",
+    viewDetail: (name: string) => `View full detail: ${name}`,
+    viewPackage: (name: string, price: string) => `View the ${name} package (${price})`,
   },
   es: {
     bookByEmail: "o reserva por correo",
@@ -30,8 +31,8 @@ const cardCopy = {
     featured: "Empieza aquí",
     idealFor: "Ideal para",
     includes: "Incluye",
-    viewDetail: "Ver detalle completo",
-    viewPackage: "Ver paquete",
+    viewDetail: (name: string) => `Ver detalle completo: ${name}`,
+    viewPackage: (name: string, price: string) => `Ver el paquete ${name} (${price})`,
   },
 } as const;
 
@@ -68,7 +69,11 @@ function PackageCard({
       </CardHeader>
       <CardContent className="flex h-full flex-col gap-space-lg pt-0">
         <div className="grid grid-cols-1 gap-space-sm">
-          <CardTitle className="text-headline-lg leading-tight">{copy.name}</CardTitle>
+          <CardTitle className="text-headline-lg leading-tight">
+            <Link className="transition-colors hover:text-accent" href={servicePackageHref(locale, servicePackage)}>
+              {copy.name}
+            </Link>
+          </CardTitle>
           <p className="font-mono text-mono-code uppercase tracking-[0.08em] text-accent-text">{copy.tagline}</p>
           <p className="text-body-md text-on-surface-variant">{copy.description}</p>
         </div>
@@ -129,7 +134,7 @@ function PackageCard({
               className="inline-flex min-h-12 w-full items-center justify-center gap-space-sm border border-border-strong px-space-lg text-center font-headline text-label-caps uppercase tracking-[0.08em] text-primary transition-colors hover:border-accent hover:text-accent"
               href={servicePackageHref(locale, servicePackage)}
             >
-              {labels.viewDetail}
+              {labels.viewDetail(copy.name)}
               <span aria-hidden="true">→</span>
             </Link>
             <a
@@ -144,7 +149,7 @@ function PackageCard({
             className="inline-flex min-h-12 w-full items-center justify-center gap-space-sm border border-border-strong px-space-lg text-center font-headline text-label-caps uppercase tracking-[0.08em] text-primary transition-colors hover:border-accent hover:text-accent"
             href={servicePackageHref(locale, servicePackage)}
           >
-            {labels.viewPackage}
+            {labels.viewPackage(copy.name, formatPackagePrice(servicePackage, locale))}
             <span aria-hidden="true">→</span>
           </Link>
         )}
@@ -170,7 +175,11 @@ export function ServicePackages({
 export const servicesLandingCopy = {
   en: {
     allPackages: "{ ALL PACKAGES AND PRICES → }",
+    chooserEyebrow: "[ WHICH PACKAGE // BY YOUR CASE ]",
+    chooserTitle: "Which package fits your case?",
     contactCta: "Book a call",
+    faqEyebrow: "[ FAQ // BEFORE BOOKING ]",
+    faqTitle: "Frequently asked questions about the packages",
     eyebrow: "[ SERVICES // FIXED-SCOPE PACKAGES ]",
     finalBody:
       "Tell me what your product needs and I will reply within 48 working hours with fit, scope and a closed price before you commit to anything.",
@@ -208,7 +217,11 @@ export const servicesLandingCopy = {
   },
   es: {
     allPackages: "{ VER PAQUETES Y PRECIOS → }",
+    chooserEyebrow: "[ QUÉ PAQUETE // SEGÚN TU CASO ]",
+    chooserTitle: "¿Qué paquete encaja con tu caso?",
     contactCta: "Reservar una llamada",
+    faqEyebrow: "[ FAQ // ANTES DE RESERVAR ]",
+    faqTitle: "Preguntas frecuentes sobre los paquetes",
     eyebrow: "[ SERVICIOS // PAQUETES DE ALCANCE CERRADO ]",
     finalBody:
       "Cuéntame qué necesita tu producto y te respondo en menos de 48 horas laborables con encaje, alcance y precio cerrado antes de que te comprometas a nada.",
@@ -309,6 +322,54 @@ export function ServicesLanding({ locale }: Readonly<{ locale: Locale }>) {
                 </Link>
               ))}
             </nav>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-border bg-surface-container-lowest px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop">
+        <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-xl">
+          <header className="grid grid-cols-1 gap-space-sm">
+            <p className="font-mono text-mono-code uppercase tracking-[0.16em] text-accent-text">{copy.chooserEyebrow}</p>
+            <h2 className="font-headline text-headline-xl-mobile uppercase leading-none tracking-[-0.02em] text-primary lg:text-headline-xl">
+              {copy.chooserTitle}
+            </h2>
+          </header>
+          <ul className="grid grid-cols-1 gap-space-lg md:grid-cols-2">
+            {servicePackages.map((servicePackage) => (
+              <li className="border border-border bg-surface-container p-space-lg" key={servicePackage.id}>
+                <p className="text-body-md text-on-surface-variant">{servicePackage.copy[locale].idealFor}</p>
+                <Link
+                  className="mt-space-md inline-block font-headline text-label-caps uppercase tracking-[0.08em] text-primary underline underline-offset-4 transition-colors hover:text-accent"
+                  href={servicePackageHref(locale, servicePackage)}
+                >
+                  {`${servicePackage.copy[locale].name} — ${formatPackagePrice(servicePackage, locale)} →`}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="border-b border-border bg-surface px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop">
+        <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-xl">
+          <header className="grid grid-cols-1 gap-space-sm">
+            <p className="font-mono text-mono-code uppercase tracking-[0.16em] text-accent-text">{copy.faqEyebrow}</p>
+            <h2 className="font-headline text-headline-xl-mobile uppercase leading-none tracking-[-0.02em] text-primary lg:text-headline-xl">
+              {copy.faqTitle}
+            </h2>
+          </header>
+          <div className="grid grid-cols-1 max-w-4xl gap-space-md">
+            {servicesFaqs[locale].map((faq) => (
+              <details className="group border border-border bg-surface-container" key={faq.question}>
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-space-md p-space-lg font-headline text-headline-md uppercase text-primary [&::-webkit-details-marker]:hidden">
+                  {faq.question}
+                  <span aria-hidden="true" className="text-accent transition-transform group-open:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <p className="px-space-lg pb-space-lg text-body-md text-on-surface-variant">{faq.answer}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>
@@ -582,5 +643,71 @@ export function ServicePackageDetail({
         </div>
       </section>
     </main>
+  );
+}
+
+const servicesCtaCopy = {
+  en: {
+    body: "Fixed-scope frontend & UX packages with a known price: audit, design system, AI automation and full-stack system, with scope and price agreed in writing before kickoff.",
+    eyebrow: "[ SERVICES // FIXED-SCOPE PACKAGES ]",
+    title: "Need this in your product?",
+  },
+  es: {
+    body: "Paquetes frontend y UX de alcance cerrado y precio conocido: auditoría, design system, IA y automatización y sistema full stack, con alcance y precio acordados por escrito antes de empezar.",
+    eyebrow: "[ SERVICIOS // PAQUETES DE ALCANCE CERRADO ]",
+    title: "¿Necesitas esto en tu producto?",
+  },
+} as const;
+
+/**
+ * Internal-link block from editorial pages (blog index and posts) to the
+ * services landing and each package detail, with descriptive anchors
+ * carrying name and price.
+ */
+export function ServicesCtaBanner({ locale }: Readonly<{ locale: Locale }>) {
+  const copy = servicesCtaCopy[locale];
+  return (
+    <aside className="grid grid-cols-1 gap-space-md border border-border bg-surface-container p-space-lg">
+      <p className="font-mono text-mono-code uppercase tracking-[0.16em] text-accent-text">{copy.eyebrow}</p>
+      <h2 className="font-headline text-headline-lg uppercase leading-tight text-primary">{copy.title}</h2>
+      <p className="max-w-3xl text-body-md text-on-surface-variant">{copy.body}</p>
+      <nav
+        aria-label={copy.title}
+        className="flex flex-wrap gap-x-space-lg gap-y-space-sm font-mono text-mono-code uppercase tracking-[0.08em]"
+      >
+        <Link className="text-primary underline underline-offset-4 transition-colors hover:text-accent" href={servicesPath(locale)}>
+          {locale === "es" ? "Servicios y paquetes desde 490 €" : "Services and packages from €490"}
+        </Link>
+        {servicePackages.map((servicePackage) => (
+          <Link
+            className="text-on-surface-variant underline underline-offset-4 transition-colors hover:text-accent"
+            href={servicePackageHref(locale, servicePackage)}
+            key={servicePackage.id}
+          >
+            {`${servicePackage.copy[locale].name} (${formatPackagePrice(servicePackage, locale)})`}
+          </Link>
+        ))}
+      </nav>
+    </aside>
+  );
+}
+
+/** Footer nav to each package detail, descriptive anchor with price. */
+export function FooterPackageLinks({ locale }: Readonly<{ locale: Locale }>) {
+  return (
+    <nav
+      aria-label={locale === "es" ? "Paquetes de servicios" : "Service packages"}
+      className="flex flex-wrap gap-x-space-md gap-y-space-sm font-mono text-mono-code uppercase tracking-[0.12em]"
+    >
+      {servicePackages.map((servicePackage) => (
+        <Link
+          className="text-on-surface-variant transition-colors hover:text-accent"
+          href={servicePackageHref(locale, servicePackage)}
+          key={servicePackage.id}
+        >
+          {`${servicePackage.copy[locale].name} (${formatPackagePrice(servicePackage, locale)})`}
+        </Link>
+      ))}
+    </nav>
   );
 }

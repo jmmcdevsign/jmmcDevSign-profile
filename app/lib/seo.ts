@@ -5,6 +5,7 @@ import type { Locale } from "@/app/lib/i18n";
 import { legalPath, type LegalPageKey } from "@/app/lib/legal-paths";
 import type { ServicePackageDetail } from "@/app/lib/service-package-details";
 import { formatPackagePrice, servicePackages, type ServicePackage } from "@/app/lib/service-packages";
+import { servicesFaqs } from "@/app/lib/services-faq";
 import { servicePackagePath, servicesPath } from "@/app/lib/services-paths";
 
 /**
@@ -109,14 +110,14 @@ export function privateMetadata(title: string): Metadata {
 
 const HOME_COPY: Record<Locale, { title: string; description: string }> = {
   es: {
-    title: `${AUTHOR_NAME} | ${AUTHOR_JOB_TITLE}`,
+    title: `${AUTHOR_NAME} | ${AUTHOR_JOB_TITLE} — servicios desde 490 €`,
     description:
-      "Portfolio de Juanma Molins, Senior Frontend Developer & UX Engineer en Madrid y remoto: Angular, React, Next.js, design systems en Storybook, UX, proyectos y blog técnico.",
+      "Senior Frontend Developer & UX Engineer en Madrid y remoto (Angular, React, Next.js). Auditoría frontend y UX por 490 €, design system desde 2.900 € e IA desde 1.900 €: mira paquetes y reserva online.",
   },
   en: {
-    title: `${AUTHOR_NAME} | ${AUTHOR_JOB_TITLE}`,
+    title: `${AUTHOR_NAME} | ${AUTHOR_JOB_TITLE} — services from €490`,
     description:
-      "Portfolio of Juanma Molins, Senior Frontend Developer & UX Engineer based in Madrid and remote: Angular, React, Next.js, Storybook design systems, UX, projects and a technical blog.",
+      "Senior Frontend Developer & UX Engineer based in Madrid, working remote (Angular, React, Next.js). Frontend & UX audit for €490, design system from €2,900, AI from €1,900: see packages and book online.",
   },
 };
 
@@ -249,13 +250,13 @@ export function demoMetadata(locale: Locale, slug: DemoSlug): Metadata {
 const SERVICES_COPY: Record<Locale, { title: string; description: string }> = {
   en: {
     description:
-      "Fixed-scope packages by Juanma Molins: frontend & UX audit for €490, AI automation from €1,900, design system from €2,900 and full-stack system from €4,900. Known price, closed scope, book online.",
-    title: `Services and packages | ${AUTHOR_NAME}`,
+      "Hire fixed-scope frontend & UX packages: audit €490 (closed price), AI automation from €1,900, design system from €2,900, full-stack system from €4,900. Scope and price in writing — book online.",
+    title: `Frontend & UX services from €490 | ${AUTHOR_NAME}`,
   },
   es: {
     description:
-      "Paquetes de alcance cerrado de Juanma Molins: auditoría frontend y UX por 490 €, IA y automatización desde 1.900 €, design system desde 2.900 € y sistema full stack desde 4.900 €. Precio conocido y reserva online.",
-    title: `Servicios y paquetes | ${AUTHOR_NAME}`,
+      "Contrata paquetes frontend y UX de alcance cerrado: auditoría 490 € (precio cerrado), IA desde 1.900 €, design system desde 2.900 € y full stack desde 4.900 €. Alcance y precio por escrito: reserva online.",
+    title: `Servicios frontend y UX desde 490 € | ${AUTHOR_NAME}`,
   },
 };
 
@@ -271,10 +272,18 @@ export function servicesMetadata(locale: Locale): Metadata {
 export function servicePackageMetadata(locale: Locale, servicePackage: ServicePackage): Metadata {
   const copy = servicePackage.copy[locale];
   const price = formatPackagePrice(servicePackage, locale);
+  const priceKind =
+    servicePackage.priceKind === "fixed"
+      ? locale === "es"
+        ? "precio cerrado"
+        : "fixed price"
+      : locale === "es"
+        ? "alcance y precio"
+        : "scope and price";
   const description =
     locale === "es"
-      ? `${copy.name} (${price}, ${copy.duration}): ${copy.tagline}. Alcance, entregables, proceso, plazos y preguntas frecuentes, con reserva online.`
-      : `${copy.name} (${price}, ${copy.duration}): ${copy.tagline}. Scope, deliverables, process, timeline and FAQ, with online booking.`;
+      ? `${copy.name} (${price}, ${copy.duration}): ${copy.tagline}. Alcance, entregables, proceso, plazos y preguntas frecuentes. Reserva online: respuesta en 48 h laborables.`
+      : `${copy.name} (${price}, ${copy.duration}): ${copy.tagline}. Scope, deliverables, process, timeline and FAQ. Book online: reply within 48 working hours.`;
   return pageMetadata({
     description,
     locale,
@@ -282,7 +291,7 @@ export function servicePackageMetadata(locale: Locale, servicePackage: ServicePa
       en: servicePackagePath("en", servicePackage.id),
       es: servicePackagePath("es", servicePackage.id),
     },
-    title: `${copy.name} — ${price} | ${AUTHOR_NAME}`,
+    title: `${copy.name} — ${price}, ${priceKind} | ${AUTHOR_NAME}`,
   });
 }
 
@@ -642,6 +651,16 @@ export function servicesJsonLd(locale: Locale): JsonLd {
         url,
       },
       ...servicePackages.map((servicePackage) => serviceJsonLdEntry(locale, servicePackage)),
+      {
+        "@id": `${url}#faq`,
+        "@type": "FAQPage",
+        inLanguage: locale,
+        mainEntity: servicesFaqs[locale].map((faq) => ({
+          "@type": "Question",
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+          name: faq.question,
+        })),
+      },
       breadcrumbJsonLd([
         { name: locale === "es" ? "Inicio" : "Home", path: `/${locale}` },
         { name: locale === "es" ? "Servicios" : "Services", path: servicesPath(locale) },
