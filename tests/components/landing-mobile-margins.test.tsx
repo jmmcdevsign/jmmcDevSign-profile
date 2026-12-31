@@ -41,8 +41,14 @@ describe("landing mobile margins", () => {
     );
     const grid = container.firstElementChild;
     expect(grid?.className).toContain("grid-cols-1");
+    // Safari can still size grid items to min-content: the grid and every
+    // card must also be explicitly capped at the container width.
+    expect(grid?.className).toContain("max-w-full");
+    expect(grid?.className).toContain("min-w-0");
     const card = container.querySelector("[data-project-card]");
     expect(card?.className).toContain("min-w-0");
+    expect(card?.className).toContain("max-w-full");
+    expect(card?.className).toContain("w-full");
   });
 
   it("cases grids declare shrinkable base columns", () => {

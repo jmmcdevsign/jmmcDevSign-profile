@@ -307,6 +307,12 @@
     }
   }
 
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
   body {
     background: var(--sys-color-background);
     color: var(--sys-color-foreground);

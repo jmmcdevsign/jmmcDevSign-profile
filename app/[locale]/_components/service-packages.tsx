@@ -253,7 +253,7 @@ export function ServicesLanding({ locale }: Readonly<{ locale: Locale }>) {
   return (
     <main>
       <section className="border-b border-border bg-surface-container-lowest px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop">
-        <div className="mx-auto grid grid-cols-1 w-full max-w-[var(--layout-content-max)] gap-space-xl">
+        <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-xl">
           <header className="grid grid-cols-1 max-w-4xl gap-space-md">
             <p className="font-mono text-mono-code uppercase tracking-[0.16em] text-accent-text">{copy.eyebrow}</p>
             <h1 className="font-headline text-headline-xl-mobile uppercase leading-none tracking-[-0.02em] text-primary lg:text-display-hero">
@@ -282,7 +282,7 @@ export function ServicesLanding({ locale }: Readonly<{ locale: Locale }>) {
       </section>
 
       <section className="border-b border-border bg-surface px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop">
-        <div className="mx-auto grid grid-cols-1 w-full max-w-[var(--layout-content-max)] gap-space-xl">
+        <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-xl">
           <header className="grid grid-cols-1 gap-space-sm">
             <p className="font-mono text-mono-code uppercase tracking-[0.16em] text-accent-text">{copy.processEyebrow}</p>
             <h2 className="font-headline text-headline-xl-mobile uppercase leading-none tracking-[-0.02em] text-primary lg:text-headline-xl">
@@ -314,7 +314,7 @@ export function ServicesLanding({ locale }: Readonly<{ locale: Locale }>) {
       </section>
 
       <section className="bg-surface-container-lowest px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop">
-        <div className="mx-auto grid grid-cols-1 w-full max-w-[var(--layout-content-max)] justify-items-center gap-space-md text-center">
+        <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full justify-items-center gap-space-md text-center">
           <h2 className="max-w-3xl font-headline text-headline-xl-mobile uppercase leading-none tracking-[-0.02em] text-primary lg:text-display-hero">
             {`{ ${copy.finalTitle} }`}
           </h2>
@@ -398,7 +398,7 @@ function DetailSection({
 }: Readonly<{ children: React.ReactNode; eyebrow: string; title: string }>) {
   return (
     <section className="border-b border-border bg-surface px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop">
-      <div className="mx-auto grid grid-cols-1 w-full max-w-[var(--layout-content-max)] gap-space-xl">
+      <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-xl">
         <header className="grid grid-cols-1 gap-space-sm">
           <p className="font-mono text-mono-code uppercase tracking-[0.16em] text-accent-text">{eyebrow}</p>
           <h2 className="font-headline text-headline-xl-mobile uppercase leading-none tracking-[-0.02em] text-primary lg:text-headline-xl">
@@ -427,7 +427,7 @@ export function ServicePackageDetail({
   return (
     <main>
       <section className="border-b border-border bg-surface-container-lowest px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop">
-        <div className="mx-auto grid grid-cols-1 w-full max-w-[var(--layout-content-max)] gap-space-xl">
+        <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-xl">
           <Link
             className="font-mono text-mono-code uppercase tracking-[0.12em] text-on-surface-variant transition-colors hover:text-accent"
             href={servicesPath(locale)}
@@ -545,7 +545,7 @@ export function ServicePackageDetail({
       </DetailSection>
 
       <section className="bg-surface-container-lowest px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop">
-        <div className="mx-auto grid grid-cols-1 w-full max-w-[var(--layout-content-max)] gap-space-xl">
+        <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-xl">
           <h2 className="font-headline text-headline-xl-mobile uppercase leading-none tracking-[-0.02em] text-primary lg:text-headline-xl">
             {labels.otherPackages}
           </h2>

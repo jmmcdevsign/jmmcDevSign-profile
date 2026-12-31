@@ -377,7 +377,7 @@ function PresentationSection() {
 
   return (
     <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface px-margin py-space-xl sm:px-margin-tablet lg:px-margin-desktop lg:py-space-2xl">
-      <div className="mx-auto grid grid-cols-1 w-full max-w-[var(--layout-content-max)] gap-space-lg lg:gap-space-xl" data-hero-presentation-content>
+      <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-lg lg:gap-space-xl" data-hero-presentation-content>
         <SectionHeader aside="{ AVAILABLE FOR KEY CONTRACTS }" section={section} />
         <div className="grid grid-cols-1 gap-space-lg lg:grid-cols-12">
           <Card className="lg:col-span-7">
@@ -436,7 +436,7 @@ function DemosSection() {
 
   return (
     <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface-container-lowest px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
-      <div className="mx-auto grid grid-cols-1 w-full max-w-[var(--layout-content-max)] gap-space-xl">
+      <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-xl">
         <SectionHeader action={<Link className="font-mono text-mono-code uppercase tracking-[0.12em] text-on-surface-variant transition-colors hover:text-primary" href={localePath("/es/demos", locale)}>{t("{ ABRIR REGISTRO COMPLETO → }")}</Link>} section={section} />
         <LandingDemos />
       </div>
@@ -449,7 +449,7 @@ function SkillsSection() {
 
   return (
     <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
-      <div className="mx-auto grid grid-cols-1 w-full max-w-[var(--layout-content-max)] gap-space-xl">
+      <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-xl">
         <SectionHeader aside="{ 03 / MATRIX / ACTIVE SIGNALS }" section={section} />
         <LandingCapabilities />
       </div>
@@ -463,7 +463,7 @@ function TrajectorySection() {
 
   return (
     <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface-container-lowest px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
-      <div className="mx-auto grid grid-cols-1 w-full max-w-[var(--layout-content-max)] gap-space-xl">
+      <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-xl">
         <SectionHeader aside="{ INVERSE REGISTER / 08/2018 — NOW }" section={section} />
         <LandingTrajectory entries={timeline.map((entry) => ({ ...entry, period: t(entry.period), detail: t(entry.detail) }))} />
       </div>
@@ -477,7 +477,7 @@ function ProjectsSection() {
 
   return (
     <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface px-margin py-space-2xl [scroll-margin-block-start:var(--landing-header-height)] sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
-      <div className="mx-auto grid grid-cols-1 w-full max-w-[var(--layout-content-max)] gap-space-xl">
+      <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-xl">
         <SectionHeader aside="{ ARCHIVE / PRODUCT SURFACES }" section={section} />
         <LandingProjects projects={projects.map((project) => ({ ...project, description: t(project.description) }))} />
         <LandingCases />
@@ -492,7 +492,7 @@ function ServicesSection() {
 
   return (
     <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface-container-lowest px-margin py-space-2xl [scroll-margin-block-start:var(--landing-header-height)] sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
-      <div className="mx-auto grid grid-cols-1 w-full max-w-[var(--layout-content-max)] gap-space-xl">
+      <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-xl">
         <SectionHeader
           action={
             <Link
@@ -518,7 +518,7 @@ function BlogSection({ children }: Readonly<{ children: React.ReactNode }>) {
 
   return (
     <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface px-margin py-space-2xl [scroll-margin-block-start:var(--landing-header-height)] sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
-      <div className="mx-auto grid grid-cols-1 w-full max-w-[var(--layout-content-max)] gap-space-xl">
+      <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-xl">
         <SectionHeader action={<Link className="font-mono text-mono-code uppercase tracking-[0.12em] text-on-surface-variant transition-colors hover:text-accent" href={localePath("/es/blog/editor", locale)}>{t("{ ACCESO MIEMBROS [✦] }")}</Link>} section={section} />
         {children}
       </div>
@@ -532,7 +532,7 @@ function ContactSection() {
 
   return (
     <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface-container-lowest px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
-      <div className="mx-auto grid grid-cols-1 w-full max-w-[var(--layout-content-max)] gap-space-xl">
+      <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-xl">
         <header className="mx-auto grid grid-cols-1 max-w-4xl gap-space-md text-center">
           <p className="font-mono text-mono-code uppercase tracking-[0.16em] text-accent-text">{`[ SECTION // ${section.index} // ${t("TRANSMISIÓN DIRECTA")} ]`}</p>
           <h2 className="font-headline text-headline-xl-mobile uppercase leading-none tracking-[-0.02em] text-primary lg:text-display-hero" id={`${section.id}-title`}>{`{ ${t(section.title)} }`}</h2>
@@ -581,7 +581,7 @@ function LandingFooter() {
   const t = usePublicCopy();
   return (
     <footer className="bg-surface px-margin py-space-lg sm:px-margin-tablet lg:px-margin-desktop">
-      <div className="mx-auto grid grid-cols-1 w-full max-w-[var(--layout-content-max)] items-center gap-space-md text-center font-mono text-mono-code uppercase tracking-[0.12em] text-on-surface-variant sm:grid-cols-[1fr_auto_1fr] sm:text-start">
+      <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full items-center gap-space-md text-center font-mono text-mono-code uppercase tracking-[0.12em] text-on-surface-variant sm:grid-cols-[1fr_auto_1fr] sm:text-start">
         <span>{t("JMMC / entorno editorial brutalista")}</span>
         <span className="sm:justify-self-center">{"{ STATUS: ALL SYSTEMS OPERATIONAL ✦ }"}</span>
         <a className="transition-colors hover:text-primary sm:justify-self-end" href="mailto:hola@jmmcdevsign.com">hola@jmmcdevsign.com</a>
