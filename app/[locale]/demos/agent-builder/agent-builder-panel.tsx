@@ -371,8 +371,8 @@ export function AgentBuilderPanel() {
         <p className="max-w-prose text-body-md text-on-surface-variant">{t("Elige una plantilla, ajusta sus instrucciones y hazle una pregunta. La respuesta se simula en esta demo.")}</p>
         <ol className="grid grid-cols-3 gap-space-xs">
           {([
-            ["Qué hace", "config", "agent-purpose-title"],
-            ["Qué información usa", "config", "agent-sources-title"],
+            ["¿Qué hace?", "config", "agent-purpose-title"],
+            ["¿Qué información usa?", "config", "agent-sources-title"],
             ["Probarlo", "runtime", "agent-prompt-input"],
           ] as const).map(([label, view, id], index) => (
             <li key={id}>
@@ -427,7 +427,7 @@ export function AgentBuilderPanel() {
 
           <div className="grid gap-space-lg p-margin sm:p-margin-tablet lg:p-space-lg">
             <section className="grid gap-space-md" aria-labelledby="agent-purpose-title">
-              <h2 className="scroll-mt-24 font-headline text-headline-md text-primary" id="agent-purpose-title" tabIndex={-1}>{t("Qué hace")}</h2>
+              <h2 className="scroll-mt-24 font-headline text-headline-md text-primary" id="agent-purpose-title" tabIndex={-1}>{t("¿Qué hace?")}</h2>
               <InputField
                 id="agent-name"
                 label={t("Nombre visible del agente")}
@@ -472,7 +472,7 @@ export function AgentBuilderPanel() {
             </section>
 
             <section className="grid gap-space-md" aria-labelledby="agent-sources-title">
-              <h2 className="scroll-mt-24 font-headline text-headline-md text-primary" id="agent-sources-title" tabIndex={-1}>{t("Qué información usa")}</h2>
+              <h2 className="scroll-mt-24 font-headline text-headline-md text-primary" id="agent-sources-title" tabIndex={-1}>{t("¿Qué información usa?")}</h2>
               <p className="text-body-sm text-on-surface-variant">{t("Añade referencias de ejemplo y elige qué herramientas tiene disponibles.")}</p>
               {agent.sources.length > 0 ? (
                 <ul className="flex flex-wrap gap-space-sm" aria-label={t("Fuentes de conocimiento mock")}>
