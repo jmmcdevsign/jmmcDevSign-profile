@@ -172,7 +172,7 @@ test.describe("landing editorial", () => {
     await expect(agentsBar).toHaveAttribute("aria-valuenow", "85");
     await expect.poll(() => agentsBar.locator("span").evaluate((element) => element.style.width)).toBe("85%");
     await expect(aiGroup.getByRole("progressbar", { name: "Claude: 85%", exact: true })).toHaveAttribute("aria-valuenow", "85");
-    await expect(aiGroup.getByRole("progressbar", { name: "n8n: 75%", exact: true })).toHaveAttribute("aria-valuenow", "75");
+    await expect(aiGroup.getByRole("progressbar", { name: "MCP / Skills: 80%", exact: true })).toHaveAttribute("aria-valuenow", "80");
 
     await page.locator("#blog").scrollIntoViewIfNeeded();
     const carousel = page.getByRole("region", { name: "Carrusel de publicaciones técnicas" });

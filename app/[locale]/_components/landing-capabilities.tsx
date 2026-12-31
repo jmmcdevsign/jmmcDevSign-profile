@@ -42,7 +42,7 @@ const skillGroups: readonly SkillGroup[] = [
     stack: "ANGULAR / REACT / NEXT.JS",
   },
   {
-    description: "Servicios con contratos claros, persistencia fiable y estructuras de backend pensadas para evolucionar sin ruido.",
+    description: "Servicios con contratos claros, persistencia fiable y estructuras de backend pensadas para evolucionar sin ruido, entregados dentro de sistemas full stack (front + back + base de datos), no como servicio suelto.",
     index: "02",
     label: "Backend",
     skills: [
@@ -76,12 +76,12 @@ const skillGroups: readonly SkillGroup[] = [
     skills: [
       { icon: "✳️", label: "Claude", score: 85 },
       { icon: "🤖", label: "Agentes", score: 80 },
-      { icon: "⚡", label: "n8n", score: 80 },
+      { icon: "🔌", label: "MCP / Skills", score: 80 },
       { icon: "✨", label: "Gemini / OpenAI", score: 75 },
       { icon: "💬", label: "WhatsApp Business", score: 70 },
       { icon: "✉️", label: "Brevo", score: 65 },
     ],
-    stack: "CLAUDE / N8N / WHATSAPP",
+    stack: "CLAUDE / MCP / AGENTES",
   },
   {
     description: "Diseño de producto orientado a impacto: research, prototipado y sistemas de diseño que escalan con el desarrollo y reducen retrabajo.",

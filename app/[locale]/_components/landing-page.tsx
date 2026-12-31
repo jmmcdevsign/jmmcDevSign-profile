@@ -187,9 +187,9 @@ const projects: readonly LandingProject[] = [
     stack: ["Angular", "TypeScript", "Node.js"],
   },
   {
-    description: "Sistema de atención inteligente para clínicas veterinarias: triaje con IA y agenda automática por WhatsApp 24/7, recordatorios, correo integrado y dashboard de gestión con autenticación por roles y demo aislada con datos ficticios.",
+    description: "Sistema de atención inteligente para clínicas veterinarias: Moka, chat web con triaje con IA y cálculo de ROI obligatorio antes de reservar, agenda con calendario propio y confirmación .ics por correo, dashboard de gestión con autenticación por roles y demo aislada con datos ficticios. WhatsApp Business en activación.",
     name: "Clinvetia",
-    stack: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS", "MongoDB Atlas", "Mongoose", "WhatsApp Business", "n8n", "Gemini / OpenAI", "Brevo", "reCAPTCHA Enterprise", "Google Calendar", "Docker", "Vercel"],
+    stack: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS", "MongoDB Atlas", "Mongoose", "OpenAI", "Brevo", "reCAPTCHA v3", "Calendario propio + .ics", "WhatsApp Business (en activación)", "Docker", "Vercel"],
     demo: {
       url: "https://clinvetia.com",
       adminUrl: "https://clinvetia.com/admin",
@@ -356,7 +356,7 @@ function HeroSection() {
           <h1 className="sr-only" id="hero-title">{t("Juanma Molins — Senior Frontend Developer, design systems y experiencia de usuario")}</h1>
           <HeroMonogram />
           <p className="mx-auto max-w-2xl text-body-md text-on-surface-variant sm:text-body-lg" data-hero-element="description">
-            {t("Ayudo a equipos de producto a lanzar interfaces rápidas, accesibles y escalables con Angular, React y Next.js, design systems en Storybook y criterio UX de principio a fin.")}</p>
+            {t("Ayudo a equipos de producto a lanzar interfaces rápidas, accesibles y escalables con Angular, React y Next.js, design systems en Storybook y criterio UX de principio a fin; también entrego sistemas full stack e IA y automatización con MCP, Skills y agentes.")}</p>
           <div className="mx-auto grid w-full max-w-md items-center justify-center gap-space-sm sm:flex sm:max-w-none sm:flex-wrap" data-hero-element="cta">
             <LandingMotionLink className="inline-flex min-h-12 w-full items-center justify-center border border-primary bg-primary px-space-lg text-center font-headline text-label-caps uppercase tracking-[0.08em] text-primary-foreground sm:w-auto" href="#proyectos">{t("Ver casos y proyectos")}</LandingMotionLink>
             <LandingMotionLink className="inline-flex min-h-12 w-full items-center justify-center border border-border-strong px-space-lg text-center font-headline text-label-caps uppercase tracking-[0.08em] text-primary sm:w-auto" href={localePath("/es/demos", locale)} variant="outline">{t("Abrir demos interactivas")}</LandingMotionLink>
@@ -364,7 +364,7 @@ function HeroSection() {
         </div>
 
         <div className="relative z-10 border-t border-border pt-space-md text-end font-mono text-mono-code uppercase tracking-[0.12em] text-on-surface-variant max-lg:order-last max-lg:mt-space-sm" data-hero-element="rail">
-          <span>{"{ ANGULAR / REACT / DESIGN SYSTEMS / UX / MADRID }"}</span>
+          <span>{"{ ANGULAR / REACT / DESIGN SYSTEMS / FULL STACK / IA / MADRID }"}</span>
         </div>
       </LandingHeroMotion>
     </section>
@@ -389,7 +389,7 @@ function PresentationSection() {
               <div className="grid gap-space-md text-body-lg text-on-surface-variant">
                 <p className="font-headline text-headline-md uppercase leading-tight text-primary">{t("Convierto requisitos complejos en productos digitales claros, accesibles y listos para producción.")}</p>
                 <p>{t("Soy Juanma Molins, desarrollador frontend senior con más de 13 años de experiencia creando productos digitales en banca, telecomunicaciones, salud, deporte y educación. He trabajado en plataformas de gran escala como la banca online del Banco Santander y la web de Orange, especializándome en Angular y TypeScript, React y Next.js, design systems con Storybook, accesibilidad y rendimiento web.")}</p>
-                <p>{t("Mi valor diferencial es unir diseño e ingeniería en un mismo perfil: research y UX, prototipado en Figma y Adobe, componentes reutilizables documentados y código mantenible revisado en equipo. Lidero técnicamente el frontend en Custos Mobile y aplico IA con MCP, Skills y Agents solo donde aporta valor medible al producto y al proceso de desarrollo.")}</p>
+                <p>{t("Mi valor diferencial es unir diseño e ingeniería en un mismo perfil: research y UX, prototipado en Figma y Adobe, componentes reutilizables documentados y código mantenible revisado en equipo. Lidero técnicamente el frontend en Custos Mobile y aplico IA con MCP, Skills y Agents solo donde aporta valor medible al producto y al proceso de desarrollo. En productos propios como Clinvetia entrego además el sistema completo: frontend, backend, base de datos e IA aplicada.")}</p>
                 <p>{t("Colaboro con equipos que necesitan elevar la calidad de su interfaz y su sistema de diseño sin perder velocidad de entrega, desde Madrid y en remoto. Fuera del trabajo valoro viajar, hacer deporte y estar con mi familia.")}</p>
               </div>
               <div className="grid gap-space-sm border-t border-border pt-space-lg font-mono text-mono-code uppercase tracking-[0.1em] text-on-surface-variant sm:grid-cols-3"><span>{t("Madrid / remoto")}</span><span>Angular · React · Next.js</span><span>{t("UX + design systems")}</span></div>

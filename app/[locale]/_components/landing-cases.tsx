@@ -9,17 +9,17 @@ type CaseStudy = { name: string; tag: string; steps: readonly CaseStep[] };
 const cases: readonly CaseStudy[] = [
   {
     name: "Clinvetia",
-    tag: "SaaS veterinario · IA + WhatsApp",
+    tag: "SaaS veterinario · IA + full stack",
     steps: [
-      { label: "Problema", text: "Las clínicas veterinarias pierden consultas fuera de horario: según los datos de clinvetia.com, el 40% de las consultas llega fuera de horario y el 67% de los clientes se va si nadie responde en 24 horas." },
-      { label: "Research", text: "Análisis del flujo real de una clínica: triaje de urgencias, agenda, recordatorios y correo. La conclusión fue que el canal ya usado por los clientes, WhatsApp, debía ser la puerta de entrada, no otra app." },
-      { label: "Decisiones", text: "Triaje con IA y agenda automática por WhatsApp 24/7, dashboard con roles, demo aislada con datos ficticios y sistema de diseño propio documentado en Storybook para mantener consistencia entre marketing y producto." },
-      { label: "Iteraciones", text: "Aislamiento reforzado del rol demo tras auditoría de permisos, recuperación de contraseña nativa, reCAPTCHA Enterprise, CI con cobertura por encima del 80% y 40 stories de componentes revisadas con el addon de accesibilidad." },
-      { label: "Resultado", text: "Producto en producción en clinvetia.com con demo pública en vivo: de la estrategia de producto al despliegue, ownership end-to-end de frontend, diseño y automatización. Métricas comerciales pendientes de publicar." },
+      { label: "Problema", text: "Las clínicas veterinarias pierden consultas fuera de horario: si nadie responde al primer contacto, el cliente busca otra clínica. Clinvetia atiende ese primer contacto con triaje con IA y reserva de cita guiada." },
+      { label: "Research", text: "Análisis del flujo real de una clínica: triaje de urgencias, agenda, recordatorios y correo. La conclusión fue atender ese primer contacto en la propia web con Moka, chat con triaje con IA, sin obligar a instalar otra app, y dejar WhatsApp Business como canal en activación." },
+      { label: "Decisiones", text: "Moka, chat web con triaje con IA y cálculo de ROI obligatorio antes de reservar, agenda con calendario propio y confirmación .ics por correo, dashboard con roles, demo aislada con datos ficticios y sistema de diseño propio documentado en Storybook para mantener consistencia entre marketing y producto." },
+      { label: "Iteraciones", text: "Aislamiento reforzado del rol demo tras auditoría de permisos, recuperación de contraseña nativa, reCAPTCHA clásico v3, CI en GitHub y 40 stories de componentes revisadas con el addon de accesibilidad." },
+      { label: "Resultado", text: "Producto en producción en clinvetia.com con demo pública en vivo: de la estrategia de producto al despliegue, ownership full stack de frontend, backend, base de datos y diseño. WhatsApp Business en activación; métricas comerciales pendientes de publicar." },
     ],
   },
   {
-    name: "jmmcdevsign.es",
+    name: "jmmcdevsign.com",
     tag: "Portfolio + blog bilingüe",
     steps: [
       { label: "Problema", text: "Un portfolio que además es producto: blog técnico bilingüe, membresía, newsletter y panel de administración, sin perder una identidad visual propia y reconocible." },
@@ -61,8 +61,8 @@ export function LandingCases() {
       <article className="grid gap-space-md border border-accent bg-surface-container-low p-space-lg">
         <p className="font-mono text-mono-code uppercase tracking-[0.08em] text-accent">{t("Sistema de diseño en producción")}</p>
         <h3 className="font-headline text-headline-lg uppercase text-primary">Storybook · Clinvetia</h3>
-        <p className="max-w-4xl text-body-md text-on-surface-variant">{t("Sistema de diseño creado y mantenido en un entorno real con desarrollo: Storybook 8.6 en el repo de Clinvetia con 40 stories de componentes UI, layout, marketing y scheduling, addon de accesibilidad y componentes Radix con Tailwind. La misma práctica aplicada en banca: componentes reutilizables con Storybook en Banco Santander y Custos Mobile.")}</p>
-        <div className="flex flex-wrap gap-space-xs">{["Storybook 8.6", "40 stories", "A11y addon", "Radix UI", "Tailwind", "Design tokens"].map((x) => <Badge key={x}>{x}</Badge>)}</div>
+        <p className="max-w-4xl text-body-md text-on-surface-variant">{t("Sistema de diseño creado y mantenido en un entorno real con desarrollo: Storybook 11 en el repo de Clinvetia con 40 stories de componentes UI, layout, marketing y scheduling, addon de accesibilidad y componentes Radix con Tailwind. La misma práctica aplicada en banca: componentes reutilizables con Storybook en Banco Santander y Custos Mobile.")}</p>
+        <div className="flex flex-wrap gap-space-xs">{["Storybook 11", "40 stories", "A11y addon", "Radix UI", "Tailwind", "Design tokens"].map((x) => <Badge key={x}>{x}</Badge>)}</div>
       </article>
       <div className="grid gap-space-md">
         <h3 className="font-headline text-headline-lg uppercase text-primary">{t("Diseños")}</h3>
