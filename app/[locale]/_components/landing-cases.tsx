@@ -32,12 +32,12 @@ const cases: readonly CaseStudy[] = [
 ];
 
 const designs = [
-  { name: "Clinvetia Glass UI", text: "Sistema visual glass para SaaS veterinario: tarjetas, calendario de reservas, calculadora ROI y plantillas de correo, documentados en Storybook.", url: "https://github.com/jmmolins87/ClinvetIA", stack: ["Storybook", "Radix UI", "Tailwind"] },
-  { name: "Flor de Loto Glass", text: "Rediseño glass de e-commerce de floristería en Segovia a partir de la tienda real.", url: "https://github.com/jmmolins87/flor-d-loto-glass", stack: ["Next.js", "TypeScript", "Glassmorphism"] },
-  { name: "Luxu Estate", text: "Diseño de portal inmobiliario premium generado a partir de la app creada en el repo.", url: "https://github.com/jmmolins87/vibecoding-luxu-estate", stack: ["TypeScript", "UI premium"] },
-  { name: "Open Day Care", text: "Interfaz para gestión de guardería diseñada desde la app del repositorio.", url: "https://github.com/jmmolins87/open-day-care", stack: ["HTML", "UI"] },
-  { name: "Dashboard NX", text: "Panel de control con sistema de componentes y estados, desde la app NX del repo.", url: "https://github.com/jmmolins87/dashboard-nx", stack: ["NX", "Dashboard"] },
-  { name: "Liberty en Ruta", text: "Diseño de app de rutas a partir del proyecto TypeScript del repositorio.", url: "https://github.com/jmmolins87/liberty_en_ruta", stack: ["TypeScript", "App"] },
+  { name: "Clinvetia Glass UI", text: "Sistema visual glass para SaaS veterinario: tarjetas, calendario de reservas, calculadora ROI y plantillas de correo, documentados en Storybook.", url: "https://github.com/jmmcdevsign/ClinvetIA", stack: ["Storybook", "Radix UI", "Tailwind"] },
+  { name: "Flor de Loto Glass", text: "Rediseño glass de e-commerce de floristería en Segovia a partir de la tienda real.", url: "https://github.com/jmmcdevsign/flor-d-loto-glass", stack: ["Next.js", "TypeScript", "Glassmorphism"] },
+  { name: "Luxu Estate", text: "Diseño de portal inmobiliario premium generado a partir de la app creada en el repo.", url: "https://github.com/jmmcdevsign/vibecoding-luxu-estate", stack: ["TypeScript", "UI premium"] },
+  { name: "Open Day Care", text: "Interfaz para gestión de guardería diseñada desde la app del repositorio.", url: "https://github.com/jmmcdevsign/open-day-care", stack: ["HTML", "UI"] },
+  { name: "Dashboard NX", text: "Panel de control con sistema de componentes y estados, desde la app NX del repo.", url: "https://github.com/jmmcdevsign/dashboard-nx", stack: ["NX", "Dashboard"] },
+  { name: "Liberty en Ruta", text: "Diseño de app de rutas a partir del proyecto TypeScript del repositorio.", url: "https://github.com/jmmcdevsign/liberty_en_ruta", stack: ["TypeScript", "App"] },
 ] as const;
 
 export function LandingCases() {

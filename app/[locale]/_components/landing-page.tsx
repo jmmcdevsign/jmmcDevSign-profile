@@ -580,8 +580,8 @@ function ContactSection() {
             <div className="border-t border-border pt-space-md">
               <p className="mb-space-sm font-mono text-mono-code text-on-surface-variant">{t("[ REDES SIN RUIDO ]")}</p>
               <div className="flex flex-wrap gap-space-sm font-mono text-mono-code">
-                <a className="bg-surface-container-high px-space-sm py-space-xs text-on-surface transition-colors hover:bg-surface-container-highest hover:text-primary" href="https://github.com/jmmolins87" rel="noreferrer" target="_blank">[ GITHUB ]</a>
-                <a className="cursor-pointer bg-surface-container-high px-space-sm py-space-xs text-on-surface transition-colors hover:bg-surface-container-highest hover:text-primary" href="https://www.linkedin.com/in/juanma-molins-cortes" rel="noreferrer" target="_blank">[ LINKEDIN ]</a>
+                <a className="bg-surface-container-high px-space-sm py-space-xs text-on-surface transition-colors hover:bg-surface-container-highest hover:text-primary" href="https://github.com/jmmcdevsign" rel="noreferrer" target="_blank">[ GITHUB ]</a>
+                <a className="cursor-pointer bg-surface-container-high px-space-sm py-space-xs text-on-surface transition-colors hover:bg-surface-container-highest hover:text-primary" href="https://www.linkedin.com/in/jmmcdevsign" rel="noreferrer" target="_blank">[ LINKEDIN ]</a>
               </div>
             </div>
           </div>

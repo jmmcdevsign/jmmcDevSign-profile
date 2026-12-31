@@ -455,8 +455,8 @@ function personJsonLd(): JsonLd {
     ],
     name: AUTHOR_NAME,
     sameAs: [
-      "https://github.com/jmmolins87",
-      "https://www.linkedin.com/in/juanma-molins-cortes",
+      "https://github.com/jmmcdevsign",
+      "https://www.linkedin.com/in/jmmcdevsign",
       "https://www.youtube.com/@jmmcdevsign",
     ],
     url: absoluteUrl("/es"),
