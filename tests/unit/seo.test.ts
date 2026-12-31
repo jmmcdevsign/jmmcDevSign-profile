@@ -171,7 +171,8 @@ describe("json-ld", () => {
       jobTitle: "Senior Frontend Developer & UX Engineer",
       name: "Juanma Molins",
     });
-    expect(graph[0].sameAs).toContain("https://www.linkedin.com/in/juanma-molins-cortes");
+    expect(graph[0].sameAs).toContain("https://www.linkedin.com/in/jmmcdevsign");
+    expect(graph[0].sameAs).toContain("https://github.com/jmmcdevsign");
   });
 
   it("profile page references the person", () => {
