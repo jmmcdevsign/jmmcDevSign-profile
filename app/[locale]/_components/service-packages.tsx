@@ -697,11 +697,11 @@ export function FooterPackageLinks({ locale }: Readonly<{ locale: Locale }>) {
   return (
     <nav
       aria-label={locale === "es" ? "Paquetes de servicios" : "Service packages"}
-      className="grid justify-items-start gap-space-sm font-mono text-mono-code uppercase tracking-[0.12em]"
+      className="grid justify-items-start gap-2.5"
     >
       {servicePackages.map((servicePackage) => (
         <Link
-          className="w-fit text-on-surface-variant underline decoration-transparent underline-offset-4 transition-colors hover:text-accent hover:decoration-accent focus-visible:text-accent focus-visible:decoration-accent focus-visible:outline-none"
+          className="w-fit rounded text-sm text-on-surface-variant transition-colors duration-200 hover:text-accent focus-visible:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           href={servicePackageHref(locale, servicePackage)}
           key={servicePackage.id}
         >
