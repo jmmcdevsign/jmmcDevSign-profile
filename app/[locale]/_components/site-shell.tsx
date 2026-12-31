@@ -15,6 +15,7 @@ import { LegalLinks } from "@/app/[locale]/_components/legal-links";
 import { MobileMenu } from "@/app/[locale]/_components/mobile-menu";
 import { PrimaryNav } from "@/app/[locale]/_components/primary-nav";
 import { ThemeSelector } from "@/app/[locale]/_components/theme-selector";
+import { FooterPackageLinks } from "@/app/[locale]/_components/service-packages";
 import { servicesPath } from "@/app/lib/services-paths";
 
 type SiteShellProps = Readonly<{
@@ -106,7 +107,7 @@ function StandardSiteShell({ accountMenu, adminLink, mobileAdminItem, children }
               className="text-on-surface-variant hover:text-primary"
               href={servicesPath(locale)}
             >
-              {t("Servicios")}</Link>
+              {locale === "es" ? "Servicios y paquetes desde 490 €" : "Services and packages from €490"}</Link>
             <Link
               className="text-on-surface-variant hover:text-primary"
               href={localePath("/blog", locale)}
@@ -121,6 +122,9 @@ function StandardSiteShell({ accountMenu, adminLink, mobileAdminItem, children }
               {t("sitio canónico")}</a>
           </nav>
           <LegalLinks />
+        </div>
+        <div className="mx-auto mt-space-lg w-full max-w-[var(--layout-content-max)]">
+          <FooterPackageLinks locale={locale} />
         </div>
       </footer>
     </div>

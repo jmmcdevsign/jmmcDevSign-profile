@@ -3,6 +3,7 @@ import Link from "@/app/components/site-link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
+import { ServicesCtaBanner } from "@/app/[locale]/_components/service-packages";
 import { localizedPostContent, type PostDraft } from "@/app/[locale]/blog/domain";
 import { publicPostRepository } from "@/app/[locale]/blog/repositories/public-post-repository";
 import { JsonLdScript } from "@/app/components/json-ld";
@@ -125,6 +126,8 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
             })}
           </ol>
         )}
+
+        <ServicesCtaBanner locale={locale} />
       </div>
     </main>
   );

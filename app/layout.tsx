@@ -55,6 +55,22 @@ const themeScript = `(() => {
   }
 })()`;
 
+/**
+ * The root layout sits above app/[locale], so it cannot read the locale
+ * param and the static markup ships lang="es". This inline script runs
+ * before first paint (same pattern as themeScript) and corrects the
+ * document language from the URL prefix; LocaleProvider keeps it in sync
+ * on client-side locale switches.
+ */
+const localeScript = `(() => {
+  try {
+    const locale = window.location.pathname.split("/")[1];
+    if (locale === "es" || locale === "en") document.documentElement.lang = locale;
+  } catch {
+    // lang="es" in the server markup remains the safe default.
+  }
+})()`;
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -62,6 +78,7 @@ export default function RootLayout({
     <html lang="es" className="dark h-full antialiased" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: localeScript }} />
       </head>
       <body className="min-h-full"><JsonLdScript data={siteJsonLd()} />{children}</body>
     </html>

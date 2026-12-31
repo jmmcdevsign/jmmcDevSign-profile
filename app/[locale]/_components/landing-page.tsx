@@ -17,7 +17,8 @@ import { HeroStar, LandingHeroTransition } from "@/app/[locale]/_components/land
 import { LandingMotionLink } from "@/app/[locale]/_components/landing-motion-link";
 import { LandingProjects, type LandingProject } from "@/app/[locale]/_components/landing-projects";
 import { LandingCases } from "@/app/[locale]/_components/landing-cases";
-import { ServicePackages, servicesLandingCopy } from "@/app/[locale]/_components/service-packages";
+import { FooterPackageLinks, ServicePackages, servicesLandingCopy } from "@/app/[locale]/_components/service-packages";
+import { formatPackagePrice, servicePackageById, servicePackageHref } from "@/app/lib/service-packages";
 import { servicesPath } from "@/app/lib/services-paths";
 import { LandingTrajectory, type TrajectoryEntry } from "@/app/[locale]/_components/landing-trajectory";
 import { LandingUtcClock } from "@/app/[locale]/_components/landing-utc-clock";
@@ -472,8 +473,11 @@ function TrajectorySection() {
 }
 
 function ProjectsSection() {
+  const locale = useLocale();
   const t = usePublicCopy();
   const section = landingSections.proyectos;
+  const audit = servicePackageById("auditoria");
+  const fullStack = servicePackageById("full-stack");
 
   return (
     <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface px-margin py-space-2xl [scroll-margin-block-start:var(--landing-header-height)] sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
@@ -481,6 +485,21 @@ function ProjectsSection() {
         <SectionHeader aside="{ ARCHIVE / PRODUCT SURFACES }" section={section} />
         <LandingProjects projects={projects.map((project) => ({ ...project, description: t(project.description) }))} />
         <LandingCases />
+        {audit && fullStack ? (
+          <p className="max-w-3xl text-body-md text-on-surface-variant">
+            {locale === "es"
+              ? "¿Quieres este nivel en tu producto? Empieza por la "
+              : "Want this level in your product? Start with the "}
+            <Link className="text-primary underline underline-offset-4 transition-colors hover:text-accent" href={servicePackageHref(locale, audit)}>
+              {`${audit.copy[locale].name} (${formatPackagePrice(audit, locale)})`}
+            </Link>
+            {locale === "es" ? " o encarga el " : " or commission the "}
+            <Link className="text-primary underline underline-offset-4 transition-colors hover:text-accent" href={servicePackageHref(locale, fullStack)}>
+              {`${fullStack.copy[locale].name} (${formatPackagePrice(fullStack, locale)})`}
+            </Link>
+            {locale === "es" ? ", con alcance y precio por escrito antes de empezar." : ", with scope and price in writing before kickoff."}
+          </p>
+        ) : null}
       </div>
     </section>
   );
@@ -591,9 +610,12 @@ function LandingFooter() {
           className="font-mono text-mono-code uppercase tracking-[0.12em] text-on-surface-variant transition-colors hover:text-accent"
           href={servicesPath(locale)}
         >
-          {t("Servicios")}
+          {locale === "es" ? "Servicios y paquetes desde 490 €" : "Services and packages from €490"}
         </Link>
         <LegalLinks />
+      </div>
+      <div className="mt-space-md flex justify-center sm:justify-start">
+        <FooterPackageLinks locale={locale} />
       </div>
     </footer>
   );

@@ -10,7 +10,7 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-import { ServicePackageDetail, ServicePackages, ServicesLanding } from "@/app/[locale]/_components/service-packages";
+import { ServicePackageDetail, ServicePackages, ServicesCtaBanner, ServicesLanding } from "@/app/[locale]/_components/service-packages";
 
 describe("service packages section", () => {
   it("shows the four packages with prices and links to each detail page in Spanish", () => {
@@ -25,7 +25,7 @@ describe("service packages section", () => {
     expect(screen.getByRole("heading", { name: "Sistema full stack" })).toBeInTheDocument();
     expect(screen.getByText(/^desde 4\.900\s€$/u)).toBeInTheDocument();
 
-    const viewLinks = screen.getAllByRole("link", { name: /Ver paquete/u });
+    const viewLinks = screen.getAllByRole("link", { name: /Ver el paquete .+ \(.+\)/u });
     expect(viewLinks.map((link) => link.getAttribute("href"))).toEqual([
       "/es/servicios/auditoria-frontend-ux",
       "/es/servicios/design-system",
@@ -43,7 +43,7 @@ describe("service packages section", () => {
     expect(screen.getByText("from €1,900")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Full-stack system" })).toBeInTheDocument();
     expect(screen.getByText("from €4,900")).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: /View package/u })[0]).toHaveAttribute(
+    expect(screen.getAllByRole("link", { name: /View the .+ package \(.+\)/u })[0]).toHaveAttribute(
       "href",
       "/en/services/frontend-ux-audit",
     );
@@ -78,6 +78,11 @@ describe("services landing", () => {
     expect(screen.getByRole("heading", { name: "De la reserva a la entrega" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Casos y proyectos/u })).toHaveAttribute("href", "/es/#proyectos");
     expect(screen.getByRole("link", { name: /Demos interactivas/u })).toHaveAttribute("href", "/es/demos");
+    expect(screen.getByRole("heading", { name: "¿Qué paquete encaja con tu caso?" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Preguntas frecuentes sobre los paquetes" })).toBeInTheDocument();
+    expect(screen.getByText("¿Los precios son cerrados o precios desde?")).toBeInTheDocument();
+    expect(screen.getByText(/La auditoría frontend y UX es precio cerrado: 490 €/u)).toBeInTheDocument();
+    expect(screen.getByText("¿Cuál es el siguiente paso tras reservar?")).toBeInTheDocument();
   });
 
   it("renders the English landing with localized booking links", () => {
@@ -135,6 +140,24 @@ describe("service package detail page", () => {
     expect(screen.getAllByRole("link", { name: /Book the audit/u })[0]).toHaveAttribute(
       "href",
       "/en?paquete=auditoria#contacto",
+    );
+  });
+});
+
+describe("services cta banner", () => {
+  it("links blog readers to services and each package with descriptive anchors", () => {
+    render(<ServicesCtaBanner locale="es" />);
+    expect(screen.getByRole("link", { name: "Servicios y paquetes desde 490 €" })).toHaveAttribute(
+      "href",
+      "/es/servicios",
+    );
+    expect(screen.getByRole("link", { name: /Auditoría frontend y UX \(490/u })).toHaveAttribute(
+      "href",
+      "/es/servicios/auditoria-frontend-ux",
+    );
+    expect(screen.getByRole("link", { name: /Sistema full stack \(desde 4\.900/u })).toHaveAttribute(
+      "href",
+      "/es/servicios/sistema-full-stack",
     );
   });
 });

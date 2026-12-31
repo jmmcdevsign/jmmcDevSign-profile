@@ -45,6 +45,13 @@ describe("seo metadata", () => {
     expect(homeMetadata("en").description).toContain("based in Madrid");
   });
 
+  it("home metadata carries price and booking intent in both locales", () => {
+    expect(homeMetadata("es").title).toContain("490 €");
+    expect(homeMetadata("es").description).toContain("reserva online");
+    expect(homeMetadata("en").title).toContain("€490");
+    expect(homeMetadata("en").description).toContain("book online");
+  });
+
   it("blog index is canonical on the .com with an RSS alternate", () => {
     const metadata = blogIndexMetadata("es");
     expect(metadata.alternates?.canonical).toBe("https://www.jmmcdevsign.com/es/blog");
@@ -65,7 +72,10 @@ describe("seo metadata", () => {
     const es = servicesMetadata("es");
     const en = servicesMetadata("en");
     expect(es.title).toContain("Servicios");
+    expect(es.title).toContain("490 €");
+    expect(en.title).toContain("€490");
     expect(es.description).toContain("490");
+    expect(es.description).toContain("reserva online");
     expect(es.alternates?.canonical).toBe("https://www.jmmcdevsign.com/es/servicios");
     expect(en.alternates?.canonical).toBe("https://www.jmmcdevsign.com/en/services");
     expect(es.alternates?.languages).toEqual({
@@ -232,6 +242,15 @@ describe("services json-ld", () => {
     expect(services[0].provider).toEqual({ "@id": "https://www.jmmcdevsign.com/#person" });
   });
 
+  it("carries the visible services FAQ as FAQPage", async () => {
+    const { servicesFaqs } = await import("@/app/lib/services-faq");
+    const graph = servicesJsonLd("es")["@graph"] as Array<Record<string, unknown>>;
+    const faqPage = graph.find((entry) => entry["@type"] === "FAQPage");
+    const questions = faqPage?.mainEntity as Array<Record<string, unknown>>;
+    expect(questions.map((question) => question.name)).toEqual(servicesFaqs.es.map((faq) => faq.question));
+    expect((questions[0].acceptedAnswer as Record<string, unknown>).text).toBe(servicesFaqs.es[0].answer);
+  });
+
   it("localizes names and URLs in English", () => {
     const graph = servicesJsonLd("en")["@graph"] as Array<Record<string, unknown>>;
     const services = graph.filter((entry) => entry["@type"] === "Service");
@@ -260,6 +279,8 @@ describe("service package detail seo", () => {
     });
     expect(en.title).toContain("Full-stack system");
     expect(en.title).toContain("€4,900");
+    expect(es.title).toContain("alcance y precio");
+    expect(es.description).toContain("Reserva online");
   });
 
   it("describes the detail page as Service/Offer plus FAQPage and breadcrumb", async () => {

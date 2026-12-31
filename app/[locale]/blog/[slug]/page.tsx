@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { cache } from "react";
 
+import { ServicesCtaBanner } from "@/app/[locale]/_components/service-packages";
 import { CardMeta } from "@/app/components/ui";
 import { calculatePostTelemetry, localizedPostContent, type PostDraft } from "@/app/[locale]/blog/domain";
 import { MarkdownRenderer } from "@/app/[locale]/blog/markdown/markdown-renderer";
@@ -188,6 +189,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             </div>
           </aside>
         </div>
+
+        <ServicesCtaBanner locale={locale} />
 
         <nav aria-label={labels.navigation} className="grid gap-space-md border-t border-border pt-space-xl">
           {(previousPost || nextPost) && (
