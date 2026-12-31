@@ -43,14 +43,14 @@ const designs = [
 export function LandingCases() {
   const t = usePublicCopy();
   return (
-    <div className="grid gap-space-xl">
-      <div className="grid gap-space-lg lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-space-xl">
+      <div className="grid grid-cols-1 gap-space-lg lg:grid-cols-2">
         {cases.map((item) => (
-          <article className="grid content-start gap-space-md border border-border bg-surface-container p-space-lg" key={item.name}>
+          <article className="grid min-w-0 grid-cols-1 content-start gap-space-md border border-border bg-surface-container p-space-lg" key={item.name}>
             <p className="font-mono text-mono-code uppercase tracking-[0.08em] text-accent">{t("Caso completo")} · {t(item.tag)}</p>
-            <h3 className="font-headline text-headline-lg uppercase text-primary">{item.name}</h3>
+            <h3 className="break-words font-headline text-headline-lg uppercase text-primary">{item.name}</h3>
             {item.steps.map((step) => (
-              <div className="grid gap-space-xs border-t border-border pt-space-sm" key={step.label}>
+              <div className="grid grid-cols-1 gap-space-xs border-t border-border pt-space-sm" key={step.label}>
                 <h4 className="font-mono text-mono-code uppercase tracking-[0.08em] text-on-surface-variant">{`{ ${t(step.label)} }`}</h4>
                 <p className="text-body-md text-on-surface-variant">{t(step.text)}</p>
               </div>
@@ -58,19 +58,19 @@ export function LandingCases() {
           </article>
         ))}
       </div>
-      <article className="grid gap-space-md border border-accent bg-surface-container-low p-space-lg">
+      <article className="grid min-w-0 grid-cols-1 gap-space-md border border-accent bg-surface-container-low p-space-lg">
         <p className="font-mono text-mono-code uppercase tracking-[0.08em] text-accent">{t("Sistema de diseño en producción")}</p>
-        <h3 className="font-headline text-headline-lg uppercase text-primary">Storybook · Clinvetia</h3>
+        <h3 className="break-words font-headline text-headline-lg uppercase text-primary">Storybook · Clinvetia</h3>
         <p className="max-w-4xl text-body-md text-on-surface-variant">{t("Sistema de diseño creado y mantenido en un entorno real con desarrollo: Storybook 11 en el repo de Clinvetia con 40 stories de componentes UI, layout, marketing y scheduling, addon de accesibilidad y componentes Radix con Tailwind. La misma práctica aplicada en banca: componentes reutilizables con Storybook en Banco Santander y Custos Mobile.")}</p>
         <div className="flex flex-wrap gap-space-xs">{["Storybook 11", "40 stories", "A11y addon", "Radix UI", "Tailwind", "Design tokens"].map((x) => <Badge key={x}>{x}</Badge>)}</div>
       </article>
-      <div className="grid gap-space-md">
-        <h3 className="font-headline text-headline-lg uppercase text-primary">{t("Diseños")}</h3>
+      <div className="grid grid-cols-1 gap-space-md">
+        <h3 className="break-words font-headline text-headline-lg uppercase text-primary">{t("Diseños")}</h3>
         <p className="text-body-md text-on-surface-variant">{t("Piezas de diseño derivadas de las apps creadas en GitHub.")}</p>
-        <div className="grid gap-space-lg md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-space-lg md:grid-cols-2 lg:grid-cols-3">
           {designs.map((d) => (
-            <article className="grid content-start gap-space-sm border border-border bg-surface-container p-space-lg" key={d.name}>
-              <h4 className="font-headline text-headline-md uppercase text-primary">{d.name}</h4>
+            <article className="grid min-w-0 grid-cols-1 content-start gap-space-sm border border-border bg-surface-container p-space-lg" key={d.name}>
+              <h4 className="break-words font-headline text-headline-md uppercase text-primary">{d.name}</h4>
               <p className="text-body-md text-on-surface-variant">{t(d.text)}</p>
               <a className="cursor-pointer font-mono text-mono-code uppercase tracking-[0.08em] text-accent hover:text-primary" href={d.url} rel="noreferrer" target="_blank">GitHub ↗</a>
               <div className="flex flex-wrap gap-space-xs">{d.stack.map((x) => <Badge key={x}>{x}</Badge>)}</div>

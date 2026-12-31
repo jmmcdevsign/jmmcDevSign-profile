@@ -44,9 +44,9 @@ export function ContactForm() {
     : "{ LISTO PARA ENVIAR }";
 
   return (
-    <form action={action} className="grid gap-space-md">
+    <form action={action} className="grid grid-cols-1 gap-space-md">
       <input autoComplete="off" hidden name="website" tabIndex={-1} />
-      <div className="grid gap-space-xs">
+      <div className="grid grid-cols-1 gap-space-xs">
         <label className="font-mono text-mono-code uppercase text-on-surface-variant" htmlFor="contact-name">{t("{ 01 } IDENTIFICACIÓN / NOMBRE *")}</label>
         <input
           className="min-h-12 w-full bg-surface-container-low px-space-md py-3 font-mono text-mono-code text-on-surface placeholder:text-outline-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors focus:bg-surface-container-highest"
@@ -62,7 +62,7 @@ export function ContactForm() {
         />
       </div>
 
-      <div className="grid gap-space-xs">
+      <div className="grid grid-cols-1 gap-space-xs">
         <label className="font-mono text-mono-code uppercase text-on-surface-variant" htmlFor="contact-email">{t("{ 02 } CORREO ELECTRÓNICO *")}</label>
         <input
           className="min-h-12 w-full bg-surface-container-low px-space-md py-3 font-mono text-mono-code text-on-surface placeholder:text-outline-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors focus:bg-surface-container-highest"
@@ -78,7 +78,7 @@ export function ContactForm() {
         />
       </div>
 
-      <div className="grid gap-space-xs">
+      <div className="grid grid-cols-1 gap-space-xs">
         <label className="font-mono text-mono-code uppercase text-on-surface-variant" htmlFor="contact-scope">{t("{ 03 } ENVERGADURA DEL PROYECTO")}</label>
         <select
           className="min-h-12 w-full bg-surface-container-low px-space-md py-3 font-mono text-mono-code text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors focus:bg-surface-container-highest"
@@ -91,7 +91,7 @@ export function ContactForm() {
         </select>
       </div>
 
-      <div className="grid gap-space-xs">
+      <div className="grid grid-cols-1 gap-space-xs">
         <label className="font-mono text-mono-code uppercase text-on-surface-variant" htmlFor="contact-message">{t("{ 04 } DESCRIPCIÓN DEL REQUERIMIENTO *")}</label>
         <textarea
           className="min-h-32 w-full resize-none bg-surface-container-low px-space-md py-3 font-mono text-mono-code text-on-surface placeholder:text-outline-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors focus:bg-surface-container-highest"

@@ -112,11 +112,11 @@ function SkillGroupCard({ group, isVisible, setSkillGroup }: Readonly<{ group: S
         <span aria-hidden="true" className="font-headline text-headline-xl text-accent">✦</span>
       </div>
       <p className="mt-space-lg text-body-md text-on-surface-variant">{t(group.description)}</p>
-      <div className="mt-space-xl grid gap-space-md">
+      <div className="mt-space-xl grid grid-cols-1 gap-space-md">
         {group.skills.map((skill) => {
           const label = t(skill.label);
           return (
-            <div className="grid gap-space-xs" key={skill.label}>
+            <div className="grid grid-cols-1 gap-space-xs" key={skill.label}>
               <div className="flex items-center justify-between gap-space-md font-mono text-mono-code uppercase text-on-surface-variant">
                 <span className="flex min-w-0 items-center gap-space-sm"><span aria-hidden="true" className="text-base normal-case">{skill.icon}</span><span>{label}</span></span>
                 <span className="shrink-0 text-accent">{skill.score}%</span>

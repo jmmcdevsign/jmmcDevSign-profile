@@ -237,7 +237,7 @@ export function LandingBlogCarousel({ activeTag, onTagChange, posts }: Readonly<
     <div
       aria-label={t("Carrusel de publicaciones técnicas")}
       aria-roledescription={locale === "es" ? "carrusel" : "carousel"}
-      className="grid min-w-0 gap-space-md"
+      className="grid grid-cols-1 min-w-0 gap-space-md"
       role="region"
     >
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-space-sm">
@@ -301,7 +301,7 @@ export function LandingBlogCarousel({ activeTag, onTagChange, posts }: Readonly<
       </div>
 
       {visiblePosts.length === 0 ? (
-        <div className="grid justify-items-start gap-space-md border border-border bg-surface-container-high p-space-lg">
+        <div className="grid grid-cols-1 justify-items-start gap-space-md border border-border bg-surface-container-high p-space-lg">
           <p className="text-body-md text-on-surface-variant">{labels.empty}</p>
           <button className={`${chipClass} ${chipIdleClass}`} onClick={() => selectTag(null)} type="button">
             {labels.showAll}
@@ -339,7 +339,7 @@ export function LandingBlogCarousel({ activeTag, onTagChange, posts }: Readonly<
                 key={post.id}
                 role="group"
               >
-                <div className="grid flex-1 gap-space-lg md:grid-cols-12 md:items-center md:gap-space-xl">
+                <div className="grid grid-cols-1 flex-1 gap-space-lg md:grid-cols-12 md:items-center md:gap-space-xl">
                   <div className="relative aspect-[4/3] overflow-clip bg-surface-container-highest md:col-span-5">
                     <Image
                       alt={post.imageAlt}

@@ -50,7 +50,7 @@ function PackageCard({
       id={detailed ? servicePackage.id : undefined}
     >
       <CardHeader className="border-b-0 pb-space-md">
-        <div className="grid gap-space-xs">
+        <div className="grid grid-cols-1 gap-space-xs">
           <CardMeta>{`PACKAGE / ${servicePackage.index}`}</CardMeta>
           <span className="font-mono text-mono-code uppercase tracking-[0.08em] text-accent">
             {`{ 0${Number(servicePackage.index)} }`}
@@ -67,7 +67,7 @@ function PackageCard({
         )}
       </CardHeader>
       <CardContent className="flex h-full flex-col gap-space-lg pt-0">
-        <div className="grid gap-space-sm">
+        <div className="grid grid-cols-1 gap-space-sm">
           <CardTitle className="text-headline-lg leading-tight">{copy.name}</CardTitle>
           <p className="font-mono text-mono-code uppercase tracking-[0.08em] text-accent-text">{copy.tagline}</p>
           <p className="text-body-md text-on-surface-variant">{copy.description}</p>
@@ -77,24 +77,24 @@ function PackageCard({
           {formatPackagePrice(servicePackage, locale)}
         </p>
 
-        <dl className="grid gap-space-sm border-t border-border pt-space-md font-mono text-mono-code">
+        <dl className="grid grid-cols-1 gap-space-sm border-t border-border pt-space-md font-mono text-mono-code">
           <div className="flex flex-wrap justify-between gap-space-sm">
             <dt className="uppercase tracking-[0.08em] text-on-surface-variant">{labels.duration}</dt>
             <dd className="text-on-surface">{copy.duration}</dd>
           </div>
           {detailed ? (
-            <div className="grid gap-space-xs">
+            <div className="grid grid-cols-1 gap-space-xs">
               <dt className="uppercase tracking-[0.08em] text-on-surface-variant">{labels.deliverable}</dt>
               <dd className="text-on-surface">{copy.deliverable}</dd>
             </div>
           ) : null}
         </dl>
 
-        <div className="grid gap-space-sm">
+        <div className="grid grid-cols-1 gap-space-sm">
           <p className="font-mono text-mono-code uppercase tracking-[0.08em] text-on-surface-variant">
             {labels.includes}
           </p>
-          <ul className="grid gap-space-xs">
+          <ul className="grid grid-cols-1 gap-space-xs">
             {includes.map((item) => (
               <li className="flex gap-space-sm text-body-sm text-on-surface-variant" key={item}>
                 <span aria-hidden="true" className="text-accent">
@@ -115,7 +115,7 @@ function PackageCard({
           </p>
         ) : null}
       </CardContent>
-      <CardFooter className="mt-auto grid gap-space-sm">
+      <CardFooter className="mt-auto grid grid-cols-1 gap-space-sm">
         {detailed ? (
           <>
             <Link
@@ -159,7 +159,7 @@ export function ServicePackages({
   locale,
 }: Readonly<{ detailed?: boolean; locale: Locale }>) {
   return (
-    <div className="grid gap-space-lg md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-space-lg md:grid-cols-2 xl:grid-cols-4">
       {servicePackages.map((servicePackage) => (
         <PackageCard detailed={detailed} key={servicePackage.id} locale={locale} servicePackage={servicePackage} />
       ))}
@@ -253,8 +253,8 @@ export function ServicesLanding({ locale }: Readonly<{ locale: Locale }>) {
   return (
     <main>
       <section className="border-b border-border bg-surface-container-lowest px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop">
-        <div className="mx-auto grid w-full max-w-[var(--layout-content-max)] gap-space-xl">
-          <header className="grid max-w-4xl gap-space-md">
+        <div className="mx-auto grid grid-cols-1 w-full max-w-[var(--layout-content-max)] gap-space-xl">
+          <header className="grid grid-cols-1 max-w-4xl gap-space-md">
             <p className="font-mono text-mono-code uppercase tracking-[0.16em] text-accent-text">{copy.eyebrow}</p>
             <h1 className="font-headline text-headline-xl-mobile uppercase leading-none tracking-[-0.02em] text-primary lg:text-display-hero">
               {copy.heroTitle}
@@ -282,14 +282,14 @@ export function ServicesLanding({ locale }: Readonly<{ locale: Locale }>) {
       </section>
 
       <section className="border-b border-border bg-surface px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop">
-        <div className="mx-auto grid w-full max-w-[var(--layout-content-max)] gap-space-xl">
-          <header className="grid gap-space-sm">
+        <div className="mx-auto grid grid-cols-1 w-full max-w-[var(--layout-content-max)] gap-space-xl">
+          <header className="grid grid-cols-1 gap-space-sm">
             <p className="font-mono text-mono-code uppercase tracking-[0.16em] text-accent-text">{copy.processEyebrow}</p>
             <h2 className="font-headline text-headline-xl-mobile uppercase leading-none tracking-[-0.02em] text-primary lg:text-headline-xl">
               {copy.processTitle}
             </h2>
           </header>
-          <ol className="grid gap-space-lg md:grid-cols-2 lg:grid-cols-4">
+          <ol className="grid grid-cols-1 gap-space-lg md:grid-cols-2 lg:grid-cols-4">
             {copy.process.map((step, stepIndex) => (
               <li className="border border-border bg-surface-container p-space-lg" key={step.title}>
                 <p className="font-mono text-mono-code uppercase tracking-[0.08em] text-accent">
@@ -300,7 +300,7 @@ export function ServicesLanding({ locale }: Readonly<{ locale: Locale }>) {
               </li>
             ))}
           </ol>
-          <div className="grid gap-space-sm">
+          <div className="grid grid-cols-1 gap-space-sm">
             <p className="text-body-md text-on-surface-variant">{copy.proofBody}</p>
             <nav aria-label={copy.processTitle} className="flex flex-wrap gap-space-md font-mono text-mono-code uppercase tracking-[0.12em]">
               {copy.proofLinks.map((link) => (
@@ -314,7 +314,7 @@ export function ServicesLanding({ locale }: Readonly<{ locale: Locale }>) {
       </section>
 
       <section className="bg-surface-container-lowest px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop">
-        <div className="mx-auto grid w-full max-w-[var(--layout-content-max)] justify-items-center gap-space-md text-center">
+        <div className="mx-auto grid grid-cols-1 w-full max-w-[var(--layout-content-max)] justify-items-center gap-space-md text-center">
           <h2 className="max-w-3xl font-headline text-headline-xl-mobile uppercase leading-none tracking-[-0.02em] text-primary lg:text-display-hero">
             {`{ ${copy.finalTitle} }`}
           </h2>
@@ -378,7 +378,7 @@ const detailCopy = {
 
 function DetailList({ items }: Readonly<{ items: readonly string[] }>) {
   return (
-    <ul className="grid gap-space-sm">
+    <ul className="grid grid-cols-1 gap-space-sm">
       {items.map((item) => (
         <li className="flex gap-space-sm text-body-md text-on-surface-variant" key={item}>
           <span aria-hidden="true" className="text-accent">
@@ -398,8 +398,8 @@ function DetailSection({
 }: Readonly<{ children: React.ReactNode; eyebrow: string; title: string }>) {
   return (
     <section className="border-b border-border bg-surface px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop">
-      <div className="mx-auto grid w-full max-w-[var(--layout-content-max)] gap-space-xl">
-        <header className="grid gap-space-sm">
+      <div className="mx-auto grid grid-cols-1 w-full max-w-[var(--layout-content-max)] gap-space-xl">
+        <header className="grid grid-cols-1 gap-space-sm">
           <p className="font-mono text-mono-code uppercase tracking-[0.16em] text-accent-text">{eyebrow}</p>
           <h2 className="font-headline text-headline-xl-mobile uppercase leading-none tracking-[-0.02em] text-primary lg:text-headline-xl">
             {title}
@@ -427,14 +427,14 @@ export function ServicePackageDetail({
   return (
     <main>
       <section className="border-b border-border bg-surface-container-lowest px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop">
-        <div className="mx-auto grid w-full max-w-[var(--layout-content-max)] gap-space-xl">
+        <div className="mx-auto grid grid-cols-1 w-full max-w-[var(--layout-content-max)] gap-space-xl">
           <Link
             className="font-mono text-mono-code uppercase tracking-[0.12em] text-on-surface-variant transition-colors hover:text-accent"
             href={servicesPath(locale)}
           >
             {labels.allPackages}
           </Link>
-          <header className="grid max-w-4xl gap-space-md">
+          <header className="grid grid-cols-1 max-w-4xl gap-space-md">
             <p className="font-mono text-mono-code uppercase tracking-[0.16em] text-accent-text">
               {`[ PACKAGE / ${servicePackage.index} // ${copy.tagline} ]`}
             </p>
@@ -450,9 +450,9 @@ export function ServicePackageDetail({
             </p>
           </header>
 
-          <div className="grid gap-space-lg border border-border bg-surface-container p-space-lg md:grid-cols-[1fr_auto] md:items-center">
-            <dl className="grid gap-space-md font-mono text-mono-code sm:grid-cols-3">
-              <div className="grid gap-space-xs">
+          <div className="grid grid-cols-1 gap-space-lg border border-border bg-surface-container p-space-lg md:grid-cols-[1fr_auto] md:items-center">
+            <dl className="grid grid-cols-1 gap-space-md font-mono text-mono-code sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-space-xs">
                 <dt className="uppercase tracking-[0.08em] text-on-surface-variant">
                   {locale === "es" ? "Precio" : "Price"}
                 </dt>
@@ -460,16 +460,16 @@ export function ServicePackageDetail({
                   {formatPackagePrice(servicePackage, locale)}
                 </dd>
               </div>
-              <div className="grid gap-space-xs">
+              <div className="grid grid-cols-1 gap-space-xs">
                 <dt className="uppercase tracking-[0.08em] text-on-surface-variant">{labels.timeline}</dt>
                 <dd className="text-on-surface">{copy.duration}</dd>
               </div>
-              <div className="grid gap-space-xs">
+              <div className="grid grid-cols-1 gap-space-xs">
                 <dt className="uppercase tracking-[0.08em] text-on-surface-variant">{labels.deliverables}</dt>
                 <dd className="text-on-surface">{copy.deliverable}</dd>
               </div>
             </dl>
-            <div className="grid gap-space-sm">
+            <div className="grid grid-cols-1 gap-space-sm">
               <Link
                 className="inline-flex min-h-12 items-center justify-center gap-space-sm bg-primary px-space-lg text-center font-headline text-label-caps uppercase tracking-[0.08em] text-primary-foreground transition-colors hover:bg-accent"
                 href={serviceBookingHref(locale, servicePackage)}
@@ -489,14 +489,14 @@ export function ServicePackageDetail({
       </section>
 
       <DetailSection eyebrow={labels.scopeEyebrow} title={labels.scope}>
-        <div className="grid gap-space-xl lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-space-xl lg:grid-cols-2">
           <DetailList items={detail.scope} />
-          <div className="grid content-start gap-space-lg">
-            <div className="grid gap-space-sm">
+          <div className="grid grid-cols-1 content-start gap-space-lg">
+            <div className="grid grid-cols-1 gap-space-sm">
               <h3 className="font-headline text-headline-md uppercase text-primary">{labels.notIncluded}</h3>
               <DetailList items={detail.notIncluded} />
             </div>
-            <div className="grid gap-space-sm">
+            <div className="grid grid-cols-1 gap-space-sm">
               <h3 className="font-headline text-headline-md uppercase text-primary">{labels.needsFromYou}</h3>
               <DetailList items={detail.needsFromYou} />
             </div>
@@ -515,7 +515,7 @@ export function ServicePackageDetail({
           </span>
           {detail.timeline}
         </p>
-        <ol className="grid gap-space-lg md:grid-cols-2 xl:grid-cols-3">
+        <ol className="grid grid-cols-1 gap-space-lg md:grid-cols-2 xl:grid-cols-3">
           {detail.process.map((step, stepIndex) => (
             <li className="border border-border bg-surface-container p-space-lg" key={step.title}>
               <p className="font-mono text-mono-code uppercase tracking-[0.08em] text-accent">
@@ -529,7 +529,7 @@ export function ServicePackageDetail({
       </DetailSection>
 
       <DetailSection eyebrow={labels.faqEyebrow} title={labels.faq}>
-        <div className="grid max-w-4xl gap-space-md">
+        <div className="grid grid-cols-1 max-w-4xl gap-space-md">
           {detail.faqs.map((faq) => (
             <details className="group border border-border bg-surface-container" key={faq.question}>
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-space-md p-space-lg font-headline text-headline-md uppercase text-primary [&::-webkit-details-marker]:hidden">
@@ -545,14 +545,14 @@ export function ServicePackageDetail({
       </DetailSection>
 
       <section className="bg-surface-container-lowest px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop">
-        <div className="mx-auto grid w-full max-w-[var(--layout-content-max)] gap-space-xl">
+        <div className="mx-auto grid grid-cols-1 w-full max-w-[var(--layout-content-max)] gap-space-xl">
           <h2 className="font-headline text-headline-xl-mobile uppercase leading-none tracking-[-0.02em] text-primary lg:text-headline-xl">
             {labels.otherPackages}
           </h2>
-          <nav aria-label={labels.otherPackages} className="grid gap-space-lg md:grid-cols-3">
+          <nav aria-label={labels.otherPackages} className="grid grid-cols-1 gap-space-lg md:grid-cols-3">
             {others.map((other) => (
               <Link
-                className="grid gap-space-sm border border-border bg-surface-container p-space-lg transition-colors hover:border-accent"
+                className="grid grid-cols-1 gap-space-sm border border-border bg-surface-container p-space-lg transition-colors hover:border-accent"
                 href={servicePackageHref(locale, other)}
                 key={other.id}
               >
@@ -569,7 +569,7 @@ export function ServicePackageDetail({
               </Link>
             ))}
           </nav>
-          <div className="grid justify-items-center gap-space-md text-center">
+          <div className="grid grid-cols-1 justify-items-center gap-space-md text-center">
             <Link
               className="inline-flex min-h-12 items-center justify-center gap-space-sm bg-primary px-space-lg text-center font-headline text-label-caps uppercase tracking-[0.08em] text-primary-foreground transition-colors hover:bg-accent"
               href={serviceBookingHref(locale, servicePackage)}
