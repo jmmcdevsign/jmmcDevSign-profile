@@ -3,7 +3,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/app/components/ui/utils";
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLElement>) {
-  return <article className={cn("border border-border bg-surface-container", className)} {...props} />;
+  return <article className={cn("min-w-0 border border-border bg-surface-container", className)} {...props} />;
 }
 
 export function CardHeader({ className, ...props }: HTMLAttributes<HTMLElement>) {

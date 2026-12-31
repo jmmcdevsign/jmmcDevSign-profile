@@ -72,12 +72,12 @@ export function LandingTrajectory({ entries }: Readonly<{ entries: readonly Traj
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 start-0 z-0 w-px bg-border lg:start-1/2 lg:-translate-x-1/2">
         <span className="block h-0 w-full origin-top bg-accent" data-trajectory-progress />
       </div>
-      <ol className="relative z-10 grid gap-0 ps-space-lg lg:ps-0">
+      <ol className="relative z-10 grid grid-cols-1 gap-0 ps-space-lg lg:ps-0">
         {entries.map((entry, index) => (
-          <li className="relative grid gap-space-lg lg:grid-cols-2 lg:gap-space-2xl" data-trajectory-item key={`${entry.company}-${entry.period}`}>
+          <li className="relative grid grid-cols-1 gap-space-lg lg:grid-cols-2 lg:gap-space-2xl" data-trajectory-item key={`${entry.company}-${entry.period}`}>
             <span aria-hidden="true" className="absolute -start-[calc(var(--primitive-space-lg)+0.25rem)] top-space-sm size-2 bg-accent lg:start-1/2 lg:-translate-x-1/2" />
-            <div className={`grid gap-space-lg lg:col-span-1 ${index % 2 === 1 ? "lg:col-start-2" : "lg:col-start-1"}`} data-trajectory-card>
-              <div className="mb-0 grid content-start gap-space-xs">
+            <div className={`grid grid-cols-1 gap-space-lg lg:col-span-1 ${index % 2 === 1 ? "lg:col-start-2" : "lg:col-start-1"}`} data-trajectory-card>
+              <div className="mb-0 grid grid-cols-1 content-start gap-space-xs">
                 <p className="font-mono text-mono-code uppercase tracking-[0.12em] text-accent-text">{entry.period}</p>
                 <p className="font-headline text-headline-md uppercase text-primary">{entry.role}</p>
                 <p className="font-mono text-mono-code uppercase tracking-[0.08em] text-on-surface-variant">{entry.company}</p>
