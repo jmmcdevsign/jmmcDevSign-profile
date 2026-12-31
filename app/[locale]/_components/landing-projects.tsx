@@ -62,9 +62,9 @@ export function LandingProjects({ projects }: Readonly<{ projects: readonly Land
   );
 
   return (
-    <div className="grid grid-cols-1 gap-space-lg md:grid-cols-2 lg:grid-cols-3" ref={scope}>
+    <div className="grid w-full min-w-0 max-w-full grid-cols-1 gap-space-lg md:grid-cols-2 lg:grid-cols-3" ref={scope}>
       {projects.map((project, index) => (
-        <Card className="group flex min-h-[22rem] flex-col transition-colors hover:border-accent" data-project-card key={project.name}>
+        <Card className="group flex min-h-[22rem] w-full min-w-0 max-w-full flex-col transition-colors hover:border-accent" data-project-card key={project.name}>
           <CardHeader className="min-h-32">
             <div className="grid min-w-0 flex-1 grid-cols-1 gap-space-xs">
               <CardMeta>{`PROJECT / ${String(index + 1).padStart(2, "0")}`}</CardMeta>
@@ -73,7 +73,7 @@ export function LandingProjects({ projects }: Readonly<{ projects: readonly Land
             <span aria-hidden="true" className="shrink-0 font-headline text-headline-xl text-outline-variant transition-colors group-hover:text-accent">✦</span>
           </CardHeader>
           <CardContent className="flex h-full flex-col justify-between gap-space-xl">
-            <p className="text-body-md text-on-surface-variant">{project.description}</p>
+            <p className="min-w-0 break-words text-body-md text-on-surface-variant">{project.description}</p>
             {project.url ? <a className="cursor-pointer font-mono text-mono-code uppercase tracking-[0.08em] text-accent hover:text-primary" href={project.url} rel="noreferrer" target="_blank">{t("Ver web")} ↗</a> : null}
             {project.demo ? (
               <div className="grid grid-cols-1 gap-space-sm border border-border bg-surface-container-low px-space-md py-space-sm break-all font-mono text-mono-code">

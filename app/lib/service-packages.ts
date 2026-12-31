@@ -68,7 +68,7 @@ export const servicePackages: readonly ServicePackage[] = [
           "Plan de acción priorizado: victorias rápidas y hoja de ruta 30/60/90 días",
         ],
         name: "Auditoría frontend y UX",
-        tagline: "Sabe exactamente qué arreglar primero",
+        tagline: "Saber exactamente qué arreglar primero",
       },
     },
     featured: true,
