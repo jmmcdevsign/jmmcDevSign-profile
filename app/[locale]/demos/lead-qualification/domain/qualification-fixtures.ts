@@ -18,7 +18,7 @@ export const QUALIFICATION_LEAD_FIXTURES = [
     tier: "A",
     budget: "60.000 € - 80.000 €",
     organizationDetail: "Serie B, 85 empleados",
-    message: "Hola Juanma, hemos visto tu arquitectura de agentes deterministas en GitHub y la demo de n8n. Necesitamos implementar un orquestador similar para cualificar y enrutar 5.000 transacciones diarias conectadas a Postgres y HubSpot. ¿Podemos agendar llamada esta semana?",
+    message: "Hola Juanma, hemos visto tu arquitectura de agentes deterministas en GitHub y la demo de agentes. Necesitamos implementar un orquestador similar para cualificar y enrutar 5.000 transacciones diarias conectadas a Postgres y HubSpot. ¿Podemos agendar llamada esta semana?",
     evaluation: [
       "Coincidencia exacta con ICP: Empresa tecnológica en Serie B con infraestructura distribuida y alto volumen transaccional.",
       "Presupuesto corporativo explícito: Rango detectable dentro del umbral prioritario (>50k €). Cero fricción de cualificación económica.",
