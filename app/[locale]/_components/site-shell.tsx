@@ -11,12 +11,10 @@ import { Suspense } from "react";
 
 import { LandingShell } from "@/app/[locale]/_components/landing-shell";
 import { LanguageSelector } from "@/app/[locale]/_components/language-selector";
-import { LegalLinks } from "@/app/[locale]/_components/legal-links";
 import { MobileMenu } from "@/app/[locale]/_components/mobile-menu";
 import { PrimaryNav } from "@/app/[locale]/_components/primary-nav";
 import { ThemeSelector } from "@/app/[locale]/_components/theme-selector";
-import { FooterPackageLinks } from "@/app/[locale]/_components/service-packages";
-import { servicesPath } from "@/app/lib/services-paths";
+import { SiteFooter } from "@/app/[locale]/_components/site-footer";
 
 type SiteShellProps = Readonly<{
   accountMenu?: React.ReactNode;
@@ -91,42 +89,7 @@ function StandardSiteShell({ accountMenu, adminLink, mobileAdminItem, children }
         {children}
       </div>
 
-      <footer className="border-t border-border bg-surface px-margin py-space-lg sm:px-margin-tablet lg:px-margin-desktop">{/* taste-skill-ignore: shell footer rule from DESIGN.md */}
-        <div className="mx-auto flex w-full max-w-[var(--layout-content-max)] flex-col gap-space-lg lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <p className="font-mono text-mono-code uppercase tracking-[0.16em] text-on-surface-variant">{/* taste-skill-ignore: technical metadata token from DESIGN.md */}
-              {t("JMMC // arquitectura editorial")}</p>
-            <p className="mt-space-sm text-body-sm text-on-surface-variant">
-              {t("Interfaces operativas, datos mock y sistemas preparados para crecer.")}</p>
-          </div>
-          <nav aria-label={t("Enlaces de contacto")} className="flex flex-wrap gap-space-md font-mono text-mono-code uppercase tracking-[0.12em]">{/* taste-skill-ignore: technical metadata token from DESIGN.md */}
-            <a className="text-on-surface-variant hover:text-primary" href="mailto:hola@jmmcdevsign.com">
-              hola@jmmcdevsign.com
-            </a>
-            <Link
-              className="text-on-surface-variant hover:text-primary"
-              href={servicesPath(locale)}
-            >
-              {locale === "es" ? "Servicios y paquetes desde 490 €" : "Services and packages from €490"}</Link>
-            <Link
-              className="text-on-surface-variant hover:text-primary"
-              href={localePath("/blog", locale)}
-            >
-              Blog</Link>
-            <a
-              className="text-on-surface-variant hover:text-primary"
-              href="https://www.jmmcdevsign.com/es"
-              rel="noreferrer"
-              target="_blank"
-            >
-              {t("sitio canónico")}</a>
-          </nav>
-          <LegalLinks />
-        </div>
-        <div className="mx-auto mt-space-lg w-full max-w-[var(--layout-content-max)]">
-          <FooterPackageLinks locale={locale} />
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

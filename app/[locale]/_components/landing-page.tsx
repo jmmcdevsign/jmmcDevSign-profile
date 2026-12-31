@@ -9,7 +9,6 @@ import Image from "next/image";
 import Link from "@/app/components/site-link";
 
 import { ContactForm } from "@/app/[locale]/_components/contact-form";
-import { LegalLinks } from "@/app/[locale]/_components/legal-links";
 import { LandingCapabilities } from "@/app/[locale]/_components/landing-capabilities";
 import { LandingDemos } from "@/app/[locale]/_components/landing-demos";
 import { LandingHeroMotion } from "@/app/[locale]/_components/landing-hero-motion";
@@ -17,10 +16,11 @@ import { HeroStar, LandingHeroTransition } from "@/app/[locale]/_components/land
 import { LandingMotionLink } from "@/app/[locale]/_components/landing-motion-link";
 import { LandingProjects, type LandingProject } from "@/app/[locale]/_components/landing-projects";
 import { LandingCases } from "@/app/[locale]/_components/landing-cases";
-import { FooterPackageLinks, ServicePackages, servicesLandingCopy } from "@/app/[locale]/_components/service-packages";
+import { ServicePackages, servicesLandingCopy } from "@/app/[locale]/_components/service-packages";
 import { formatPackagePrice, servicePackageById, servicePackageHref } from "@/app/lib/service-packages";
 import { servicesPath } from "@/app/lib/services-paths";
 import { LandingTrajectory, type TrajectoryEntry } from "@/app/[locale]/_components/landing-trajectory";
+import { SiteFooter } from "@/app/[locale]/_components/site-footer";
 import { LandingUtcClock } from "@/app/[locale]/_components/landing-utc-clock";
 import {
   Badge,
@@ -595,32 +595,6 @@ function ContactSection() {
   );
 }
 
-function LandingFooter() {
-  const locale = useLocale();
-  const t = usePublicCopy();
-  return (
-    <footer className="bg-surface px-margin py-space-lg sm:px-margin-tablet lg:px-margin-desktop">
-      <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full items-center gap-space-md text-center font-mono text-mono-code uppercase tracking-[0.12em] text-on-surface-variant sm:grid-cols-[1fr_auto_1fr] sm:text-start">
-        <span>{t("JMMC / entorno editorial brutalista")}</span>
-        <span className="sm:justify-self-center">{"{ STATUS: ALL SYSTEMS OPERATIONAL ✦ }"}</span>
-        <a className="transition-colors hover:text-primary sm:justify-self-end" href="mailto:hola@jmmcdevsign.com">hola@jmmcdevsign.com</a>
-      </div>
-      <div className="mt-space-md flex flex-wrap items-center justify-center gap-space-md sm:justify-start">
-        <Link
-          className="font-mono text-mono-code uppercase tracking-[0.12em] text-on-surface-variant transition-colors hover:text-accent"
-          href={servicesPath(locale)}
-        >
-          {locale === "es" ? "Servicios y paquetes desde 490 €" : "Services and packages from €490"}
-        </Link>
-        <LegalLinks />
-      </div>
-      <div className="mt-space-md flex justify-center sm:justify-start">
-        <FooterPackageLinks locale={locale} />
-      </div>
-    </footer>
-  );
-}
-
 export function LandingBlogArchiveFallback() {
   const t = usePublicCopy();
   return <LoadingState label={t("Cargando publicaciones…")} />;
@@ -637,7 +611,7 @@ export function LandingPage({ blog }: Readonly<{ blog: React.ReactNode }>) {
       <ServicesSection />
       <BlogSection>{blog}</BlogSection>
       <ContactSection />
-      <LandingFooter />
+      <SiteFooter />
     </main>
   );
 }
