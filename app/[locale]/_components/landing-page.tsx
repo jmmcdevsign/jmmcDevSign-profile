@@ -188,7 +188,7 @@ const projects: readonly LandingProject[] = [
     stack: ["Angular", "TypeScript", "Node.js"],
   },
   {
-    description: "Sistema de atención inteligente para clínicas veterinarias: Moka, chat web con triaje con IA y cálculo de ROI obligatorio antes de reservar, agenda con calendario propio y confirmación .ics por correo, dashboard de gestión con autenticación por roles y demo aislada con datos ficticios. WhatsApp Business en activación.",
+    description: "Sistema de atención inteligente para clínicas veterinarias: Vetia, chat web con triaje con IA y cálculo de ROI obligatorio antes de reservar, agenda con calendario propio y confirmación .ics por correo, dashboard de gestión con autenticación por roles y demo aislada con datos ficticios. WhatsApp Business en activación.",
     name: "Clinvetia",
     stack: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS", "MongoDB Atlas", "Mongoose", "OpenAI", "Brevo", "reCAPTCHA v3", "Calendario propio + .ics", "WhatsApp Business (en activación)", "Docker", "Vercel"],
     demo: {
