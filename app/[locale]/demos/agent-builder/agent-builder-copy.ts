@@ -5,8 +5,8 @@ import { useCallback } from "react";
 import { translateDemoText } from "@/app/lib/demo-text";
 
 const english = {
-  "Qué hace": "What it does",
-  "Qué información usa": "What it uses",
+  "¿Qué hace?": "What does it do?",
+  "¿Qué información usa?": "What information does it use?",
   "Probarlo": "Try it",
   "Pasos para crear un agente": "Steps to create an agent",
   "Elige una plantilla, ajusta sus instrucciones y hazle una pregunta. La respuesta se simula en esta demo.": "Pick a template, edit its instructions and ask it a question. This demo simulates the response.",

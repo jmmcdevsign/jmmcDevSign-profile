@@ -20,7 +20,7 @@ const copy = {
         title: "Guía del constructor de agentes",
         description: "Configura un agente y comprueba cómo responde en una conversación de prueba.",
         steps: [
-          "En Qué hace, elige una plantilla y ajusta sus instrucciones.",
+          "En «¿Qué hace?», elige una plantilla y ajusta sus instrucciones.",
           "Abre Probarlo y usa una pregunta de ejemplo o escribe la tuya.",
           "Revisa la respuesta y la traza antes de probar el despliegue local.",
         ],
@@ -74,7 +74,7 @@ const copy = {
         title: "Agent Builder guide",
         description: "Configure an agent and see how it responds in a sample conversation.",
         steps: [
-          "In What it does, pick a template and edit its instructions.",
+          "In “What does it do?”, pick a template and edit its instructions.",
           "Open Try it and choose a sample question or write your own.",
           "Review the response and the trace before trying a local deployment.",
         ],
