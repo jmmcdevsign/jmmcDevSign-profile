@@ -126,7 +126,7 @@ const timeline: readonly TrajectoryEntry[] = [
     detail: "Desarrollo de la banca online del Banco Santander con Angular 14+ y TypeScript: interfaces seguras y escalables, integración con servicios Node.js y entrega continua con GitHub.",
   },
   {
-    period: "05/2023 — ACTUALIDAD",
+    period: "05/2023 — 11/2025",
     role: "Senior Angular Developer",
     company: "Accenture",
     detail: "Desarrollo senior en la banca online del Banco Santander con Angular 14+, TypeScript, Material UI y Tailwind CSS. Creación y mantenimiento de componentes reutilizables documentados en Storybook, con CI/CD en Jenkins.",
@@ -134,7 +134,7 @@ const timeline: readonly TrajectoryEntry[] = [
   {
     period: "11/2025 — ACTUALIDAD",
     role: "Senior Frontend Developer",
-    company: "Custos Mobile",
+    company: "Equipos de front end",
     detail: "Liderazgo técnico frontend en pasarelas de pago, dashboards de gestión remota y TPV: diseño técnico de producto, revisión de PR, design system en Storybook e integración práctica de IA con MCP, Skills y Agents. CI/CD con GitLab y GitHub.",
   },
 ];
@@ -390,7 +390,7 @@ function PresentationSection() {
               <div className="grid grid-cols-1 gap-space-md text-body-lg text-on-surface-variant">
                 <p className="font-headline text-headline-md uppercase leading-tight text-primary">{t("Convierto requisitos complejos en productos digitales claros, accesibles y listos para producción.")}</p>
                 <p>{t("Soy Juanma Molins, desarrollador frontend senior con más de 13 años de experiencia creando productos digitales en banca, telecomunicaciones, salud, deporte y educación. He trabajado en plataformas de gran escala como la banca online del Banco Santander y la web de Orange, especializándome en Angular y TypeScript, React y Next.js, design systems con Storybook, accesibilidad y rendimiento web.")}</p>
-                <p>{t("Mi valor diferencial es unir diseño e ingeniería en un mismo perfil: research y UX, prototipado en Figma y Adobe, componentes reutilizables documentados y código mantenible revisado en equipo. Lidero técnicamente el frontend en Custos Mobile y aplico IA con MCP, Skills y Agents solo donde aporta valor medible al producto y al proceso de desarrollo. En productos propios como Clinvetia entrego además el sistema completo: frontend, backend, base de datos e IA aplicada.")}</p>
+                <p>{t("Mi valor diferencial es unir diseño e ingeniería en un mismo perfil: research y UX, prototipado en Figma y Adobe, componentes reutilizables documentados y código mantenible revisado en equipo. Lidero técnicamente equipos de front end y aplico IA con MCP, Skills y Agents solo donde aporta valor medible al producto y al proceso de desarrollo. En productos propios como Clinvetia entrego además el sistema completo: frontend, backend, base de datos e IA aplicada.")}</p>
                 <p>{t("Colaboro con equipos que necesitan elevar la calidad de su interfaz y su sistema de diseño sin perder velocidad de entrega, desde Madrid y en remoto. Fuera del trabajo valoro viajar, hacer deporte y estar con mi familia.")}</p>
               </div>
               <div className="grid grid-cols-1 gap-space-sm border-t border-border pt-space-lg font-mono text-mono-code uppercase tracking-[0.1em] text-on-surface-variant sm:grid-cols-3"><span>{t("Madrid / remoto")}</span><span>Angular · React · Next.js</span><span>{t("UX + design systems")}</span></div>
