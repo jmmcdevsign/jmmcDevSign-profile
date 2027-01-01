@@ -27,7 +27,7 @@ export function ServiceDemoPage({ locale, servicePackage }: { locale: Locale; se
         <DemoStudio locale={locale} packageId={id} />
         <footer className="mt-space-lg flex flex-wrap items-center justify-between gap-space-md">
           <p className="font-headline text-headline-md uppercase">{es ? "¿Lo quieres para tu negocio?" : "Want this for your business?"}</p>
-          <Link className="inline-flex min-h-12 items-center justify-center gap-space-sm bg-primary px-space-lg text-center font-headline text-label-caps uppercase tracking-[0.08em] text-primary-foreground hover:bg-accent" href={serviceBookingHref(locale, servicePackage)}>
+          <Link className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-space-sm border-2 border-accent bg-primary px-space-lg text-center font-headline text-label-caps uppercase tracking-[0.08em] text-primary-foreground transition-colors hover:bg-accent hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" href={serviceBookingHref(locale, servicePackage)}>
             {copy[locale].cta}<span aria-hidden="true">↗</span>
           </Link>
         </footer>
