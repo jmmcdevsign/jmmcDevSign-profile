@@ -9,14 +9,14 @@ const ownerEs = [
   "NIF: 47693391Q.",
   "Domicilio: Calle Daoiz y Velarde 1, 28807 Alcalá de Henares (Madrid), España.",
   "Correo de contacto: hola@jmmcdevsign.com.",
-  "Sitio web: https://www.jmmcdevsign.es",
+  "Sitio web: https://www.jmmcdevsign.com",
 ];
 const ownerEn = [
   "Owner: Juan María Molins Cortés.",
   "Spanish tax ID (NIF): 47693391Q.",
   "Address: Calle Daoiz y Velarde 1, 28807 Alcalá de Henares (Madrid), Spain.",
   "Contact email: hola@jmmcdevsign.com.",
-  "Website: https://www.jmmcdevsign.es",
+  "Website: https://www.jmmcdevsign.com",
 ];
 
 export const legalDocuments: Record<Locale, Record<LegalPageKey, LegalDocument>> = {
@@ -64,7 +64,7 @@ export const legalDocuments: Record<Locale, Record<LegalPageKey, LegalDocument>>
     privacy: {
       eyebrow: "{ PRIVACIDAD }",
       title: "Política de privacidad",
-      updated: "Última actualización: 20 de diciembre de 2026.",
+      updated: "Última actualización: 30 de diciembre de 2026.",
       intro: "Aquí se explica qué datos personales trata este sitio, para qué, con qué base legal y cómo ejercer tus derechos. Solo se tratan los datos necesarios para las finalidades descritas.",
       sections: [
         { heading: "Responsable del tratamiento", paragraphs: [], list: ownerEs },
@@ -75,7 +75,7 @@ export const legalDocuments: Record<Locale, Record<LegalPageKey, LegalDocument>>
             "Formulario de contacto: nombre, correo electrónico, tipo de proyecto y mensaje, para responder a tu consulta y, si procede, preparar una propuesta. Base legal: tu consentimiento al enviar el formulario y, en su caso, la aplicación de medidas precontractuales a petición tuya.",
             "Cuentas de miembros y acceso editorial: nombre, correo, credenciales cifradas y rol asignado, para gestionar el acceso, la seguridad y la publicación de contenidos. Base legal: ejecución de la relación de acceso y consentimiento en el registro.",
             "Datos técnicos de navegación: dirección IP y registros de servidor generados por el alojamiento, para seguridad, diagnóstico y prevención de abusos. Base legal: interés legítimo en mantener el sitio seguro y operativo.",
-            "Medición propia de audiencia: solo si aceptas la categoría de analítica, se cuentan de forma agregada por día las visitas, páginas vistas y clics en enlaces de la web (página, origen agrupado, dispositivo, país e idioma), sin guardar tu IP ni identificadores y sin herramientas de terceros. Se conserva 24 meses. Base legal: tu consentimiento, revocable desde «Configurar cookies».",
+            "Medición propia de audiencia: solo si aceptas la categoría de analítica, se cuentan de forma agregada por día las visitas, páginas vistas y clics en enlaces de la web (página, origen agrupado, dispositivo, país e idioma), sin guardar tu IP ni identificadores. Además, solo con ese mismo consentimiento y si está configurado, Google Analytics 4 (Google) mide visitas y páginas vistas con sus cookies; sin consentimiento no se carga ningún script de Google. La medición propia se conserva 24 meses. Base legal: tu consentimiento, revocable desde «Configurar cookies».",
             "Cookies y almacenamiento local: solo los descritos en la política de cookies. La categoría de marketing requiere tu consentimiento previo y no hay publicidad activa.",
           ],
         },
@@ -87,7 +87,7 @@ export const legalDocuments: Record<Locale, Record<LegalPageKey, LegalDocument>>
           list: [
             "Vercel: alojamiento y entrega del sitio web.",
             "Supabase: base de datos, autenticación de cuentas y envío de correos del sistema y del formulario de contacto.",
-            "Google/YouTube: solo cuando reproduces un vídeo incrustado o aceptas la categoría de marketing y contenido externo; en ese momento Google puede tratar datos conforme a su propia política.",
+            "Google: Google Analytics 4 solo si aceptas la categoría de analítica y está configurado; YouTube solo cuando reproduces un vídeo incrustado o aceptas la categoría de marketing y contenido externo. En esos casos Google puede tratar datos conforme a su propia política.",
           ],
         },
         {
@@ -125,13 +125,13 @@ export const legalDocuments: Record<Locale, Record<LegalPageKey, LegalDocument>>
     cookies: {
       eyebrow: "{ COOKIES }",
       title: "Política de cookies",
-      updated: "Última actualización: 20 de diciembre de 2026.",
-      intro: "Este sitio usa solo las cookies y el almacenamiento local necesarios para funcionar, salvo que aceptes otras categorías en la modal de configuración. La analítica es propia y agregada; no hay publicidad ni analítica de terceros.",
+      updated: "Última actualización: 30 de diciembre de 2026.",
+      intro: "Este sitio usa solo las cookies y el almacenamiento local necesarios para funcionar, salvo que aceptes otras categorías en la modal de configuración. La analítica propia es agregada y Google Analytics 4 solo se activa si aceptas la categoría de analítica; no hay publicidad.",
       sections: [
         {
           heading: "Qué son y cómo se gestionan",
           paragraphs: [
-            "Las cookies y tecnologías similares (como el almacenamiento local del navegador) guardan información en tu dispositivo. Las estrictamente necesarias no requieren consentimiento. La analítica propia y el marketing solo se activan si los aceptas; puedes aceptar, rechazar o configurar cada categoría en la modal inicial y cambiar tu elección en cualquier momento desde «Configurar cookies» en el pie de página. Tu elección se guarda durante 12 meses.",
+            "Las cookies y tecnologías similares (como el almacenamiento local del navegador) guardan información en tu dispositivo. Las estrictamente necesarias no requieren consentimiento. La analítica (propia y Google Analytics 4) y el marketing solo se activan si los aceptas; puedes aceptar, rechazar o configurar cada categoría en la modal inicial y cambiar tu elección en cualquier momento desde «Configurar cookies» en el pie de página. Tu elección se guarda durante 12 meses.",
           ],
         },
         {
@@ -143,13 +143,14 @@ export const legalDocuments: Record<Locale, Record<LegalPageKey, LegalDocument>>
             "jmmc-password-recovery (cookie propia, necesaria, 10 minutos): protege el proceso de recuperación de contraseña.",
             "jmmc-theme (almacenamiento local, necesario/preferencia): recuerda el tema visual que eliges.",
             "Almacenamiento local de las demos (propio, funcional): guarda en tu navegador los datos de ejemplo que creas en las demos interactivas; no se envían al servidor.",
+            "_ga y _ga_* (Google Analytics 4, tercero, analítica, hasta 2 años): solo se instalan si aceptas la categoría de analítica y Google Analytics está configurado; distinguen visitas para la medición de audiencia de Google. Sin tu consentimiento no se carga el script ni se envía nada a Google.",
             "YouTube/Google (tercero, marketing y contenido externo): solo si pulsas reproducir en un vídeo incrustado o aceptas esa categoría; Google puede instalar cookies conforme a su política. Los vídeos se sirven desde youtube-nocookie.com.",
           ],
         },
         {
-          heading: "Analítica propia y publicidad",
+          heading: "Analítica y publicidad",
           paragraphs: [
-            "Si aceptas la categoría de analítica, el sitio cuenta visitas, páginas vistas y clics en enlaces de la web de forma agregada por día (página, origen agrupado, dispositivo, país e idioma), sin guardar tu dirección IP, sin identificadores de visitante y sin herramientas de terceros como Google Analytics. Para saber si es una visita nueva se usa un marcador temporal de sesión en tu navegador que desaparece al cerrarlo. Las cuentas de administración y edición no se cuentan. Los contadores se conservan 24 meses. No hay publicidad activa; si se activara, solo cargaría tras tu consentimiento para la categoría de marketing y esta política se actualizaría antes.",
+            "Si aceptas la categoría de analítica, el sitio cuenta visitas, páginas vistas y clics en enlaces de la web de forma agregada por día (página, origen agrupado, dispositivo, país e idioma), sin guardar tu dirección IP, sin identificadores de visitante. Con ese mismo consentimiento, y solo si está configurado, también se activa Google Analytics 4 de Google (cookies _ga), con las señales publicitarias desactivadas; si no aceptas, no se carga ningún script de Google ni se le envía dato alguno. Para saber si es una visita nueva se usa un marcador temporal de sesión en tu navegador que desaparece al cerrarlo. Las cuentas de administración y edición no se cuentan. Los contadores se conservan 24 meses. No hay publicidad activa; si se activara, solo cargaría tras tu consentimiento para la categoría de marketing y esta política se actualizaría antes.",
           ],
         },
         {
@@ -205,7 +206,7 @@ export const legalDocuments: Record<Locale, Record<LegalPageKey, LegalDocument>>
     privacy: {
       eyebrow: "{ PRIVACY }",
       title: "Privacy policy",
-      updated: "Last updated: 20 December 2026.",
+      updated: "Last updated: 30 December 2026.",
       intro: "This policy explains what personal data this site processes, why, on what legal basis, and how to exercise your rights. Only data necessary for the purposes described is processed.",
       sections: [
         { heading: "Data controller", paragraphs: [], list: ownerEn },
@@ -216,7 +217,7 @@ export const legalDocuments: Record<Locale, Record<LegalPageKey, LegalDocument>>
             "Contact form: name, email address, project type and message, to answer your enquiry and, where relevant, prepare a proposal. Legal basis: your consent when sending the form and, where applicable, pre-contractual steps at your request.",
             "Member and editorial accounts: name, email, encrypted credentials and assigned role, to manage access, security and content publishing. Legal basis: performance of the access relationship and consent at registration.",
             "Technical browsing data: IP address and server logs generated by hosting, for security, diagnostics and abuse prevention. Legal basis: legitimate interest in keeping the site secure and operational.",
-            "Our own audience measurement: only if you accept the analytics category, visits, pageviews and website link clicks are counted in daily aggregate form (page, grouped source, device, country and language), with no IP address or identifiers stored and no third-party tools. Kept for 24 months. Legal basis: your consent, withdrawable via “Cookie settings”.",
+            "Our own audience measurement: only if you accept the analytics category, visits, pageviews and website link clicks are counted in daily aggregate form (page, grouped source, device, country and language), with no IP address or identifiers stored. In addition, only with that same consent and if configured, Google Analytics 4 (Google) measures visits and pageviews with its cookies; without consent no Google script is loaded. Our own measurement is kept for 24 months. Legal basis: your consent, withdrawable via “Cookie settings”.",
             "Cookies and local storage: only those described in the cookie policy. The marketing category requires your prior consent and no advertising is enabled.",
           ],
         },
@@ -228,7 +229,7 @@ export const legalDocuments: Record<Locale, Record<LegalPageKey, LegalDocument>>
           list: [
             "Vercel: website hosting and delivery.",
             "Supabase: database, account authentication and system/contact-form email delivery.",
-            "Google/YouTube: only when you play an embedded video or accept the marketing and external content category; Google may then process data under its own policy.",
+            "Google: Google Analytics 4 only if you accept the analytics category and it is configured; YouTube only when you play an embedded video or accept the marketing and external content category. In those cases Google may process data under its own policy.",
           ],
         },
         {
@@ -266,13 +267,13 @@ export const legalDocuments: Record<Locale, Record<LegalPageKey, LegalDocument>>
     cookies: {
       eyebrow: "{ COOKIES }",
       title: "Cookie policy",
-      updated: "Last updated: 20 December 2026.",
-      intro: "This site uses only the cookies and local storage needed to work, unless you accept other categories in the settings modal. Analytics is our own and aggregated; there is no advertising or third-party analytics.",
+      updated: "Last updated: 30 December 2026.",
+      intro: "This site uses only the cookies and local storage needed to work, unless you accept other categories in the settings modal. Our own analytics is aggregated and Google Analytics 4 only activates if you accept the analytics category; there is no advertising.",
       sections: [
         {
           heading: "What they are and how they are managed",
           paragraphs: [
-            "Cookies and similar technologies (such as browser local storage) store information on your device. Strictly necessary ones do not require consent. Our own analytics and marketing are only enabled if you accept them; you can accept, reject or configure each category in the initial modal and change your choice at any time via “Cookie settings” in the footer. Your choice is stored for 12 months.",
+            "Cookies and similar technologies (such as browser local storage) store information on your device. Strictly necessary ones do not require consent. Analytics (our own and Google Analytics 4) and marketing are only enabled if you accept them; you can accept, reject or configure each category in the initial modal and change your choice at any time via “Cookie settings” in the footer. Your choice is stored for 12 months.",
           ],
         },
         {
@@ -284,13 +285,14 @@ export const legalDocuments: Record<Locale, Record<LegalPageKey, LegalDocument>>
             "jmmc-password-recovery (first-party cookie, necessary, 10 minutes): protects the password recovery process.",
             "jmmc-theme (local storage, necessary/preference): remembers your chosen visual theme.",
             "Demo local storage (first-party, functional): stores sample data you create in the interactive demos in your browser; it is not sent to the server.",
+            "_ga and _ga_* (Google Analytics 4, third party, analytics, up to 2 years): only set if you accept the analytics category and Google Analytics is configured; they distinguish visits for Google audience measurement. Without your consent the script is not loaded and nothing is sent to Google.",
             "YouTube/Google (third party, marketing and external content): only if you press play on an embedded video or accept that category; Google may set cookies under its own policy. Videos are served from youtube-nocookie.com.",
           ],
         },
         {
-          heading: "Our own analytics and advertising",
+          heading: "Analytics and advertising",
           paragraphs: [
-            "If you accept the analytics category, the site counts visits, pageviews and website link clicks in daily aggregate form (page, grouped source, device, country and language), with no IP address stored, no visitor identifiers and no third-party tools such as Google Analytics. A temporary session marker in your browser, deleted when you close it, tells whether it is a new visit. Admin and editor accounts are not counted. Counters are kept for 24 months. No advertising is enabled; if it were, it would only load after your consent to the marketing category and this policy would be updated beforehand.",
+            "If you accept the analytics category, the site counts visits, pageviews and website link clicks in daily aggregate form (page, grouped source, device, country and language), with no IP address stored, no visitor identifiers. With that same consent, and only if configured, Google Analytics 4 by Google also activates (_ga cookies), with advertising signals disabled; if you do not accept, no Google script is loaded and no data is sent to Google. A temporary session marker in your browser, deleted when you close it, tells whether it is a new visit. Admin and editor accounts are not counted. Counters are kept for 24 months. No advertising is enabled; if it were, it would only load after your consent to the marketing category and this policy would be updated beforehand.",
           ],
         },
         {

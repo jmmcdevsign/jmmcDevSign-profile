@@ -39,6 +39,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api(?:/|$)|_next(?:/|$)|_not-found(?:/|$)|assets(?:/|$)|[^/]+\\.[^/]+$).*)"],
+  matcher: ["/((?!api(?:/|$)|_next(?:/|$)|_not-found(?:/|$)|assets(?:/|$)|opengraph-image(?:/|$)|twitter-image(?:/|$)|[^/]+\\.[^/]+$).*)"],
 };
 

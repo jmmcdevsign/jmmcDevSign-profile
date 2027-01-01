@@ -19,7 +19,7 @@ import { useLocale } from "@/app/lib/locale-context";
 const copy = {
   es: {
     title: "{ COOKIES }",
-    body: "Usamos cookies técnicas necesarias para que la web funcione. La analítica propia y el marketing están desactivados por defecto y solo se activan con tu consentimiento; no cargamos scripts de publicidad ni de analítica de terceros.",
+    body: "Usamos cookies técnicas necesarias para que la web funcione. La analítica y el marketing están desactivados por defecto y solo se activan con tu consentimiento; sin tu aceptación no cargamos scripts de publicidad ni de analítica de terceros.",
     accept: "Aceptar todo",
     reject: "Rechazar todo",
     configure: "Configurar",
@@ -27,7 +27,7 @@ const copy = {
     necessary: "Necesarias",
     necessaryBody: "Sesión, seguridad y tu elección de cookies. Siempre activas.",
     analytics: "Analítica",
-    analyticsBody: "Medición propia y agregada de visitas y clics del blog, sin identificadores. Solo si la aceptas.",
+    analyticsBody: "Medición propia agregada y Google Analytics 4 (Google), que solo carga si aceptas esta categoría. Sin consentimiento no se envía nada a Google.",
     marketing: "Marketing y contenido externo",
     marketingBody: "Publicidad y vídeos de YouTube al reproducirlos. Sin publicidad activa actualmente.",
     policy: "Política de cookies",
@@ -38,7 +38,7 @@ const copy = {
   },
   en: {
     title: "{ COOKIES }",
-    body: "We use technical cookies that are necessary for the site to work. Our own analytics and marketing are off by default and only enabled with your consent; we load no advertising or third-party analytics scripts.",
+    body: "We use technical cookies that are necessary for the site to work. Analytics and marketing are off by default and only enabled with your consent; without your acceptance we load no advertising or third-party analytics scripts.",
     accept: "Accept all",
     reject: "Reject all",
     configure: "Configure",
@@ -46,7 +46,7 @@ const copy = {
     necessary: "Necessary",
     necessaryBody: "Session, security and your cookie choice. Always on.",
     analytics: "Analytics",
-    analyticsBody: "Our own aggregated measurement of visits and blog clicks, with no identifiers. Only if you accept it.",
+    analyticsBody: "Our own aggregated measurement plus Google Analytics 4 (Google), which only loads if you accept this category. Without consent nothing is sent to Google.",
     marketing: "Marketing and external content",
     marketingBody: "Advertising and YouTube videos when you play them. No advertising is currently enabled.",
     policy: "Cookie policy",

@@ -1,3 +1,13 @@
+import type { Metadata } from "next";
+
+import { isLocale } from "@/app/lib/i18n";
+import { demoMetadata } from "@/app/lib/seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  return demoMetadata(isLocale(locale) ? locale : "es", "business-backoffice");
+}
+
 import { BackofficePanel } from "@/app/[locale]/demos/business-backoffice/backoffice-panel";
 import { DemoPageShell } from "@/app/[locale]/demos/_components/demo-page-shell";
 import { DemoGuideProvider } from "@/app/components/demo-guide";

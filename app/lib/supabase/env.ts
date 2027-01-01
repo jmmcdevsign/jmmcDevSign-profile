@@ -1,4 +1,5 @@
-export const DEFAULT_SITE_URL = "https://www.jmmcdevsign.es";
+// jmmcdevsign.com is the primary domain; the .es stays reachable only.
+export const DEFAULT_SITE_URL = "https://www.jmmcdevsign.com";
 
 export type SupabaseRuntimeEnv = {
   url: string | null;

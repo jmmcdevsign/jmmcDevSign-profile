@@ -93,12 +93,12 @@ test.describe("post editor and public posts", () => {
     await blog.scrollIntoViewIfNeeded();
 
     const carousel = blog.getByRole("region", { name: "Carrusel de publicaciones técnicas" });
-    const dossier = carousel.getByRole("link", { name: /LEER DOSSIER/u });
+    const dossiers = carousel.getByRole("link", { name: /LEER DOSSIER/u });
     const next = carousel.getByRole("button", { name: "Publicación siguiente" });
     const archiveOrder = [...weeklyPosts.map(({ slug }) => slug), thirdPublishedSlug, secondPublishedSlug, publishedSlug];
     for (const [index, slug] of archiveOrder.entries()) {
       if (index > 0) await next.click();
-      await expect(dossier).toHaveAttribute("href", `/es/blog/${slug}`);
+      await expect(dossiers.nth(index)).toHaveAttribute("href", `/es/blog/${slug}`);
     }
     await expect(carousel.getByRole("img", { name: publishedCoverAlt, exact: true })).toHaveCSS("filter", "none");
     await expect(page.locator('a[href="/es/blog/editor"]')).toBeVisible();
@@ -142,8 +142,8 @@ test.describe("post editor and public posts", () => {
     await expect(previous).toHaveCount(0);
 
     await navigation.getByRole("link", { name: "View all posts" }).click();
-    await expect(page).toHaveURL(/\/en\/?#blog$/u);
-    await expect(page.getByRole("region", { name: "Technical publication carousel" })).toBeVisible();
+    await expect(page).toHaveURL(/\/en\/blog$/u);
+    await expect(page.getByRole("heading", { level: 1, name: /Development and technology blog/u })).toBeVisible();
   });
 
   test("persists private revisions, prevents concurrent overwrites, schedules and withdraws a document", async ({ page, editor, browser }) => {

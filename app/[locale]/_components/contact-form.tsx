@@ -3,11 +3,12 @@
 import { usePublicCopy } from "@/app/lib/use-public-copy";
 
 import { motion } from "motion/react";
-import { useActionState, useState } from "react";
+import { useActionState, useCallback, useState, useSyncExternalStore } from "react";
 
 import { submitContact } from "@/app/[locale]/_components/contact-action";
 import { PrivacyLink } from "@/app/[locale]/_components/legal-links";
 import { useLocale } from "@/app/lib/locale-context";
+import { serviceBookingMessage, servicePackageById } from "@/app/lib/service-packages";
 import { projectScopes } from "@/app/[locale]/_components/contact-scopes";
 import { usePrefersReducedMotion } from "@/app/[locale]/_components/use-prefers-reduced-motion";
 
@@ -16,9 +17,24 @@ export function ContactForm() {
   const locale = useLocale();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [scope, setScope] = useState<string>(projectScopes[0].value);
-  const [message, setMessage] = useState("");
+  // Null until the visitor edits: arriving from a package CTA
+  // (?paquete=auditoria#contacto) preselects scope and message from the URL.
+  const [scopeOverride, setScopeOverride] = useState<string | null>(null);
+  const [messageOverride, setMessageOverride] = useState<string | null>(null);
   const [state, action, isSubmitting] = useActionState(submitContact, "idle");
+
+  const subscribeToSearch = useCallback((onStoreChange: () => void) => {
+    window.addEventListener("popstate", onStoreChange);
+    return () => window.removeEventListener("popstate", onStoreChange);
+  }, []);
+  const search = useSyncExternalStore(
+    subscribeToSearch,
+    () => window.location.search,
+    () => "",
+  );
+  const bookedPackage = servicePackageById(new URLSearchParams(search).get("paquete"));
+  const scope = scopeOverride ?? bookedPackage?.scopeValue ?? projectScopes[0].value;
+  const message = messageOverride ?? (bookedPackage ? serviceBookingMessage(locale, bookedPackage) : "");
   const shouldReduceMotion = usePrefersReducedMotion();
   const hasError = !isSubmitting && (state === "invalid" || state === "unavailable");
   const stateMessage = isSubmitting ? "{ TRANSMITIENDO... }"
@@ -28,9 +44,9 @@ export function ContactForm() {
     : "{ LISTO PARA ENVIAR }";
 
   return (
-    <form action={action} className="grid gap-space-md">
+    <form action={action} className="grid grid-cols-1 gap-space-md">
       <input autoComplete="off" hidden name="website" tabIndex={-1} />
-      <div className="grid gap-space-xs">
+      <div className="grid grid-cols-1 gap-space-xs">
         <label className="font-mono text-mono-code uppercase text-on-surface-variant" htmlFor="contact-name">{t("{ 01 } IDENTIFICACIÓN / NOMBRE *")}</label>
         <input
           className="min-h-12 w-full bg-surface-container-low px-space-md py-3 font-mono text-mono-code text-on-surface placeholder:text-outline-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors focus:bg-surface-container-highest"
@@ -46,7 +62,7 @@ export function ContactForm() {
         />
       </div>
 
-      <div className="grid gap-space-xs">
+      <div className="grid grid-cols-1 gap-space-xs">
         <label className="font-mono text-mono-code uppercase text-on-surface-variant" htmlFor="contact-email">{t("{ 02 } CORREO ELECTRÓNICO *")}</label>
         <input
           className="min-h-12 w-full bg-surface-container-low px-space-md py-3 font-mono text-mono-code text-on-surface placeholder:text-outline-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors focus:bg-surface-container-highest"
@@ -62,27 +78,27 @@ export function ContactForm() {
         />
       </div>
 
-      <div className="grid gap-space-xs">
+      <div className="grid grid-cols-1 gap-space-xs">
         <label className="font-mono text-mono-code uppercase text-on-surface-variant" htmlFor="contact-scope">{t("{ 03 } ENVERGADURA DEL PROYECTO")}</label>
         <select
           className="min-h-12 w-full bg-surface-container-low px-space-md py-3 font-mono text-mono-code text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors focus:bg-surface-container-highest"
           id="contact-scope"
           name="scope"
-          onChange={(event) => setScope(event.target.value)}
+          onChange={(event) => setScopeOverride(event.target.value)}
           value={scope}
         >
           {projectScopes.map((projectScope) => <option key={projectScope.value} value={projectScope.value}>{t(projectScope.label)}</option>)}
         </select>
       </div>
 
-      <div className="grid gap-space-xs">
+      <div className="grid grid-cols-1 gap-space-xs">
         <label className="font-mono text-mono-code uppercase text-on-surface-variant" htmlFor="contact-message">{t("{ 04 } DESCRIPCIÓN DEL REQUERIMIENTO *")}</label>
         <textarea
           className="min-h-32 w-full resize-none bg-surface-container-low px-space-md py-3 font-mono text-mono-code text-on-surface placeholder:text-outline-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors focus:bg-surface-container-highest"
           id="contact-message"
           maxLength={5000}
           name="message"
-          onChange={(event) => setMessage(event.target.value)}
+          onChange={(event) => setMessageOverride(event.target.value)}
           placeholder={t("Describe los desafíos de infraestructura, volumen esperado y fechas objetivo...")}
           required
           rows={4}

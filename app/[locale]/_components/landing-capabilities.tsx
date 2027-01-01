@@ -42,7 +42,7 @@ const skillGroups: readonly SkillGroup[] = [
     stack: "ANGULAR / REACT / NEXT.JS",
   },
   {
-    description: "Servicios con contratos claros, persistencia fiable y estructuras de backend pensadas para evolucionar sin ruido.",
+    description: "Servicios con contratos claros, persistencia fiable y estructuras de backend pensadas para evolucionar sin ruido, entregados dentro de sistemas full stack (front + back + base de datos), no como servicio suelto.",
     index: "02",
     label: "Backend",
     skills: [
@@ -76,12 +76,12 @@ const skillGroups: readonly SkillGroup[] = [
     skills: [
       { icon: "✳️", label: "Claude", score: 85 },
       { icon: "🤖", label: "Agentes", score: 80 },
-      { icon: "⚡", label: "n8n", score: 80 },
+      { icon: "🔌", label: "MCP / Skills", score: 80 },
       { icon: "✨", label: "Gemini / OpenAI", score: 75 },
       { icon: "💬", label: "WhatsApp Business", score: 70 },
       { icon: "✉️", label: "Brevo", score: 65 },
     ],
-    stack: "CLAUDE / N8N / WHATSAPP",
+    stack: "CLAUDE / MCP / AGENTES",
   },
   {
     description: "Diseño de producto orientado a impacto: research, prototipado y sistemas de diseño que escalan con el desarrollo y reducen retrabajo.",
@@ -112,11 +112,11 @@ function SkillGroupCard({ group, isVisible, setSkillGroup }: Readonly<{ group: S
         <span aria-hidden="true" className="font-headline text-headline-xl text-accent">✦</span>
       </div>
       <p className="mt-space-lg text-body-md text-on-surface-variant">{t(group.description)}</p>
-      <div className="mt-space-xl grid gap-space-md">
+      <div className="mt-space-xl grid grid-cols-1 gap-space-md">
         {group.skills.map((skill) => {
           const label = t(skill.label);
           return (
-            <div className="grid gap-space-xs" key={skill.label}>
+            <div className="grid grid-cols-1 gap-space-xs" key={skill.label}>
               <div className="flex items-center justify-between gap-space-md font-mono text-mono-code uppercase text-on-surface-variant">
                 <span className="flex min-w-0 items-center gap-space-sm"><span aria-hidden="true" className="text-base normal-case">{skill.icon}</span><span>{label}</span></span>
                 <span className="shrink-0 text-accent">{skill.score}%</span>

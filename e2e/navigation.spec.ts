@@ -40,7 +40,15 @@ for (const { locale, preference, label, theme } of [
       await link.click();
       await expect(loading).toBeVisible();
       await expect(loading).toHaveCSS("border-top-width", "0px");
-      await expect(loading.locator("..")).toHaveCSS("position", "fixed");
+      await expect(loading).toHaveCSS("position", "fixed");
+      // The blur covers the whole viewport, not just a section of it.
+      const viewport = page.viewportSize();
+      const box = await loading.boundingBox();
+      expect(box).not.toBeNull();
+      expect(Math.round(box!.x)).toBe(0);
+      expect(Math.round(box!.y)).toBe(0);
+      expect(Math.round(box!.width)).toBe(viewport!.width);
+      expect(Math.round(box!.height)).toBe(viewport!.height);
       await expect(loading).toHaveAttribute("data-brand-loader", "");
       await expect(loading).toContainText("{JM}");
     } finally {
