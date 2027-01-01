@@ -51,3 +51,15 @@ export function validateSupabaseDeploymentEnv() {
   }
   requireMembershipCronSecret();
 }
+
+export function requireMailTransports(): MailTransport[] {
+  const { url, siteUrl } = requireSupabaseRuntimeEnv();
+  const local = isLoopbackHost(new URL(url).hostname) && isLoopbackHost(new URL(siteUrl).hostname);
+  if (local) return [{ kind: "mailpit", from: process.env.MEMBERSHIP_MAIL_FROM?.trim() || "editorial@local.test" }];
+  const from = requireSetting("MEMBERSHIP_MAIL_FROM");
+  const transports: MailTransport[] = [];
+  if (process.env.RESEND_API_KEY?.trim()) transports.push({ kind: "resend", apiKey: process.env.RESEND_API_KEY.trim(), from });
+  if (process.env.BREVO_API_KEY?.trim()) transports.push({ kind: "brevo", apiKey: process.env.BREVO_API_KEY.trim(), from });
+  if (!transports.length) throw new Error("Configure RESEND_API_KEY or BREVO_API_KEY.");
+  return transports;
+}

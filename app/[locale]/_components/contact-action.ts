@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 
 import { projectScopes } from "@/app/[locale]/_components/contact-scopes";
 import { sendMail } from "@/app/lib/supabase/membership-mail";
-import { requireMailTransport } from "@/app/lib/supabase/service-env";
+import { requireMailTransports } from "@/app/lib/supabase/service-env";
 
 type ContactResult = "idle" | "invalid" | "unavailable" | "sent";
 
@@ -23,14 +23,16 @@ export async function submitContact(_previous: ContactResult, form: FormData): P
   const text = `Nombre: ${name.trim()}\nCorreo: ${email}\nProyecto: ${scope.label}\n\n${message.trim()}`;
   const key = createHash("sha256").update(text).digest("hex");
   try {
-    const outcome = await sendMail(requireMailTransport(), {
-      recipient: contactRecipient,
-      replyTo: email,
-      subject: "Nuevo mensaje del formulario de contacto",
-      text,
-    }, `portfolio-contact/${key}`);
-    if (outcome.result === "sent") return "sent";
-    console.warn("[contact] delivery unavailable", { reason: outcome.error });
+    for (const transport of requireMailTransports()) {
+      const outcome = await sendMail(transport, {
+        recipient: contactRecipient,
+        replyTo: email,
+        subject: "Nuevo mensaje del formulario de contacto",
+        text,
+      }, `portfolio-contact/${key}`);
+      if (outcome.result === "sent") return "sent";
+      console.warn("[contact] delivery unavailable", { provider: transport.kind, reason: outcome.error });
+    }
   } catch {
     console.warn("[contact] mail configuration unavailable");
   }
