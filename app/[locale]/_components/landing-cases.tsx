@@ -61,7 +61,7 @@ export function LandingCases() {
       <article className="grid min-w-0 grid-cols-1 gap-space-md border border-accent bg-surface-container-low p-space-lg">
         <p className="font-mono text-mono-code uppercase tracking-[0.08em] text-accent">{t("Sistema de diseño en producción")}</p>
         <h3 className="break-words font-headline text-headline-lg uppercase text-primary">Storybook · Clinvetia</h3>
-        <p className="max-w-4xl text-body-md text-on-surface-variant">{t("Sistema de diseño creado y mantenido en un entorno real con desarrollo: Storybook 11 en el repo de Clinvetia con 40 stories de componentes UI, layout, marketing y scheduling, addon de accesibilidad y componentes Radix con Tailwind. La misma práctica aplicada en banca: componentes reutilizables con Storybook en Banco Santander y en equipos de front end.")}</p>
+        <p className="max-w-4xl text-body-md text-on-surface-variant">{t("Sistema de diseño creado y mantenido en un entorno real con desarrollo: Storybook 11 en el repo de Clinvetia con 40 stories de componentes UI, layout, marketing y scheduling, addon de accesibilidad y componentes Radix con Tailwind. La misma práctica aplicada en banca: componentes reutilizables con Storybook en Banco Santander y Custos Mobile.")}</p>
         <div className="flex flex-wrap gap-space-xs">{["Storybook 11", "40 stories", "A11y addon", "Radix UI", "Tailwind", "Design tokens"].map((x) => <Badge key={x}>{x}</Badge>)}</div>
       </article>
       <div className="grid grid-cols-1 gap-space-md">
