@@ -8,7 +8,7 @@ import { LandingWarpControl } from "@/app/[locale]/_components/landing-warp-cont
 import { sendMail } from "@/app/lib/supabase/membership-mail";
 
 vi.mock("@/app/lib/supabase/service-env", () => ({
-  requireMailTransport: () => ({ kind: "mailpit", from: "editorial@local.test" }),
+  requireMailTransports: () => [{ kind: "mailpit", from: "editorial@local.test" }],
 }));
 vi.mock("@/app/lib/supabase/membership-mail", () => ({ sendMail: vi.fn() }));
 
