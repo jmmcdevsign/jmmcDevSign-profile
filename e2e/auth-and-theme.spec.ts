@@ -3,22 +3,21 @@ import { expect, test } from "@playwright/test";
 import { localMailLink, requireLocalSite, waitForLocalMail } from "./helpers/local-mail";
 import { createConfirmedLocalAccount, signInLocalAccount } from "./helpers/local-supabase";
 
-test("a visitor can sign in by email, sign out and switch the theme", async ({ page, baseURL }) => {
+test("a visitor can sign in by email, sign out and switch the theme", async ({ page, baseURL }, testInfo) => {
   requireLocalSite(baseURL);
   const account = await createConfirmedLocalAccount({ role: "editor" });
   try {
     await page.goto("/es/");
-    const access = page.locator('a[href="/es/login"]:visible').first();
-    if (await access.count()) {
-      await access.click();
-    } else {
-      await page.locator('button[aria-haspopup="dialog"]:visible').click();
-      await page.getByRole("dialog", { name: "Navegación editorial" }).getByRole("link", { name: "[ Acceder ]" }).click();
-    }
+    await page.getByRole("button", { name: "Rechazar todo" }).click();
+    const header = page.getByRole("banner");
+    await header.getByRole("link", { name: "Acceder", exact: true }).click();
     await expect(page).toHaveURL(/\/es\/login$/);
     const dialog = page.getByRole("dialog", { name: "Acceso al sistema" });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("button", { name: /Google|GitHub/ })).toHaveCount(0);
+    const providers = dialog.getByRole("group", { name: "Continuar con una cuenta externa", exact: true });
+    await expect(providers.getByRole("button")).toHaveCount(2);
+    await expect(providers.getByRole("button", { name: "Continuar con Google", exact: true })).toBeVisible();
+    await expect(providers.getByRole("button", { name: "Continuar con GitHub", exact: true })).toBeVisible();
     await dialog.getByLabel("Correo electrónico").fill(account.email);
     const password = dialog.getByLabel(/^Contraseña/);
     await expect(password).toHaveAttribute("type", "password");
@@ -34,16 +33,20 @@ test("a visitor can sign in by email, sign out and switch the theme", async ({ p
     await dialog.getByRole("button", { name: "Cerrar autenticación" }).click();
     await expect(page).toHaveURL(/\/es\/?$/);
 
-    const lightToggle = page.locator('[title="Usar tema claro"]:visible').first();
-    if (!(await lightToggle.isVisible())) await page.locator('button[aria-haspopup="dialog"]:visible').click();
-    await lightToggle.click();
+    const selectTheme = async (name: string) => {
+      if (testInfo.project.name.includes("mobile")) {
+        await header.getByRole("button", { name: /^Selector de tema/ }).click();
+        await header.getByRole("menuitemradio", { name }).click();
+      } else {
+        await header.getByRole("button", { name }).click();
+      }
+    };
+    await selectTheme("Usar tema claro");
     await expect(page.locator("html")).toHaveClass(/light/);
     await page.reload();
     await expect(page.locator("html")).toHaveClass(/light/);
 
-    const darkToggle = page.locator('[title="Usar tema oscuro"]:visible').first();
-    if (!(await darkToggle.isVisible())) await page.locator('button[aria-haspopup="dialog"]:visible').click();
-    await darkToggle.click();
+    await selectTheme("Usar tema oscuro");
     await expect(page.locator("html")).toHaveClass(/dark/);
   } finally {
     await account.dispose();

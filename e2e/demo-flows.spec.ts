@@ -18,6 +18,7 @@ test("anonymous visitors can exercise the public demo families", async ({ page }
   };
 
   await page.goto("/es/demos/agent-builder");
+  await page.getByRole("button", { name: "Rechazar todo" }).click();
   await expect(page.getByRole("heading", { name: "Configuración del agente" })).toBeVisible();
   await clickAction(page.getByRole("button", { name: /DESPLEGAR AGENTE/u }));
   await expect(page.getByText("local-rev-4-12")).toBeVisible();
