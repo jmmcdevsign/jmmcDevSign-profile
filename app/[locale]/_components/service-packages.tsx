@@ -1,4 +1,5 @@
 import Link from "@/app/components/site-link";
+import { CallBooking } from "@/app/[locale]/_components/call-booking";
 import { Card, CardContent, CardFooter, CardHeader, CardMeta, CardTitle } from "@/app/components/ui";
 import type { Locale } from "@/app/lib/i18n";
 import { servicePackageDetails } from "@/app/lib/service-package-details";
@@ -380,6 +381,9 @@ export function ServicesLanding({ locale }: Readonly<{ locale: Locale }>) {
             {`{ ${copy.finalTitle} }`}
           </h2>
           <p className="max-w-2xl text-body-lg text-on-surface-variant">{copy.finalBody}</p>
+          <div className="w-full max-w-2xl">
+            <CallBooking locale={locale} />
+          </div>
           <div className="flex flex-col gap-space-md sm:flex-row">
             <Link
               className="inline-flex min-h-12 items-center justify-center border border-primary bg-primary px-space-lg text-center font-headline text-label-caps uppercase tracking-[0.08em] text-primary-foreground transition-colors hover:bg-accent"

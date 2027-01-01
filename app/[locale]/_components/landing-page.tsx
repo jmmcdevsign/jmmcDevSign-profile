@@ -9,6 +9,7 @@ import Image from "next/image";
 import Link from "@/app/components/site-link";
 
 import { ContactForm } from "@/app/[locale]/_components/contact-form";
+import { CallBooking } from "@/app/[locale]/_components/call-booking";
 import { LandingCapabilities } from "@/app/[locale]/_components/landing-capabilities";
 import { LandingDemos } from "@/app/[locale]/_components/landing-demos";
 import { LandingHeroMotion } from "@/app/[locale]/_components/landing-hero-motion";
@@ -547,6 +548,7 @@ function BlogSection({ children }: Readonly<{ children: React.ReactNode }>) {
 
 function ContactSection() {
   const t = usePublicCopy();
+  const locale = useLocale();
   const section = landingSections.contacto;
 
   return (
@@ -589,6 +591,9 @@ function ContactSection() {
           <div className="min-w-0 bg-surface-container p-space-lg md:p-space-xl lg:col-span-7">
             <ContactForm />
           </div>
+        </div>
+        <div className="mx-auto w-full max-w-5xl">
+          <CallBooking locale={locale} />
         </div>
       </div>
     </section>
