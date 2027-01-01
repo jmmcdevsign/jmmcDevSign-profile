@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 
 import { LanguageSelector } from "@/app/[locale]/_components/language-selector";
 import { demoRouteList, demosIndexRoute, portfolioRouteList } from "@/app/[locale]/route-map";
+import { servicesPath } from "@/app/lib/services-paths";
 
 export function MobileMenu({ adminItem }: { adminItem?: React.ReactNode } = {}) {
   const locale = useLocale();
@@ -68,6 +69,18 @@ export function MobileMenu({ adminItem }: { adminItem?: React.ReactNode } = {}) 
           <p className="font-mono text-mono-code uppercase tracking-[0.16em] text-on-surface-variant">{/* taste-skill-ignore: technical metadata token from DESIGN.md */}
             {t("Menú / superficies")}</p>
           <ul className="mt-space-md grid gap-space-sm">
+            <li>
+              <Link
+                className="flex min-h-12 items-center justify-between border border-border px-space-md py-space-sm font-headline text-headline-md uppercase text-primary hover:border-accent"
+                href={servicesPath(locale)}
+                onClick={closeMenu}
+              >
+                <span>{t("Servicios")}</span>
+                <span aria-hidden="true" className="font-mono text-mono-code text-accent">
+                  →
+                </span>
+              </Link>
+            </li>
             <li>
               <Link
                 className="flex min-h-12 items-center justify-between border border-border px-space-md py-space-sm font-headline text-headline-md uppercase text-primary hover:border-accent"

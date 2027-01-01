@@ -1,4 +1,6 @@
-export const COOKIE_CONSENT_VERSION = 1;
+// Version 2: the analytics category may now include Google Analytics 4
+// (loaded only after consent), so choices made under version 1 are asked again.
+export const COOKIE_CONSENT_VERSION = 2;
 export const COOKIE_CONSENT_COOKIE = "jmmc-cookie-consent";
 export const COOKIE_CONSENT_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 export const COOKIE_SETTINGS_EVENT = "jmmc:open-cookie-settings";
@@ -73,4 +75,14 @@ export function saveCookieConsent(consent: CookieConsent): void {
 
 export function openCookieSettings(): void {
   window.dispatchEvent(new Event(COOKIE_SETTINGS_EVENT));
+}
+
+/**
+ * True only when the visitor accepted the analytics category. Do Not Track
+ * and Global Privacy Control always win over consent. Browser-only.
+ */
+export function analyticsConsentAccepted(): boolean {
+  const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
+  if (nav.doNotTrack === "1" || nav.globalPrivacyControl) return false;
+  return readCookieConsent(document.cookie)?.categories.analytics === true;
 }

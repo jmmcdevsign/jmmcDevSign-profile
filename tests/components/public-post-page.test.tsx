@@ -26,10 +26,6 @@ vi.mock("@/app/[locale]/blog/repositories/public-post-repository", () => ({
   publicPostRepository: { getPublishedBySlug, getCover, listPublished },
 }));
 
-vi.mock("@/app/lib/supabase/env", () => ({
-  requireSupabaseRuntimeEnv: () => ({ siteUrl: "https://www.jmmcdevsign.es" }),
-}));
-
 import BlogPostPage, { generateMetadata } from "@/app/[locale]/blog/[slug]/page";
 
 const publishedPost = POST_FIXTURES[1];
@@ -45,8 +41,14 @@ describe("public blog post route", () => {
     expect(screen.getByRole("heading", { name: /El ocaso de los microservicios caóticos/u })).toBeInTheDocument();
     expect(screen.getByText("Distribuir datos no obliga a distribuir la complejidad.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "[ VOLVER AL PORTFOLIO ]" })).toHaveAttribute("href", "/es/");
-    expect(screen.getByRole("link", { name: "Ver todas las publicaciones" })).toHaveAttribute("href", "/es/#blog");
+    expect(screen.getByRole("link", { name: "Ver todas las publicaciones" })).toHaveAttribute("href", "/es/blog");
     expect(screen.queryByRole("link", { name: /^Publicación (anterior|siguiente)/u })).not.toBeInTheDocument();
+    // Tag badges link to the landing carousel filtered by that tag.
+    expect(screen.getByRole("link", { name: "arquitectura" })).toHaveAttribute("href", "/es/?tag=arquitectura#blog");
+    expect(screen.getByRole("link", { name: "sistemas distribuidos" })).toHaveAttribute(
+      "href",
+      "/es/?tag=sistemas%20distribuidos#blog",
+    );
     expect(screen.queryByText("POST EDITOR")).not.toBeInTheDocument();
   });
 
@@ -57,12 +59,18 @@ describe("public blog post route", () => {
 
     expect(metadata.title).toBe("El ocaso de los microservicios caóticos: volviendo al monolito modular");
     expect(metadata.description).toContain("coste oculto");
-    expect(metadata.alternates?.canonical).toBe(`https://www.jmmcdevsign.es/${locale}/blog/${publishedSlug}`);
+    expect(metadata.alternates?.canonical).toBe(`https://www.jmmcdevsign.com/${locale}/blog/${publishedSlug}`);
+    expect(metadata.alternates?.languages).toEqual({
+      en: `https://www.jmmcdevsign.com/en/blog/${publishedSlug}`,
+      es: `https://www.jmmcdevsign.com/es/blog/${publishedSlug}`,
+      "x-default": `https://www.jmmcdevsign.com/es/blog/${publishedSlug}`,
+    });
     expect(metadata.openGraph).toMatchObject({
       title: "El ocaso de los microservicios caóticos: volviendo al monolito modular",
       type: "article",
-      url: `https://www.jmmcdevsign.es/${locale}/blog/${publishedSlug}`,
+      url: `https://www.jmmcdevsign.com/${locale}/blog/${publishedSlug}`,
     });
+    expect(metadata.twitter).toMatchObject({ card: "summary_large_image" });
   });
 
   it("renders the english version in the english locale with spanish fallback", async () => {

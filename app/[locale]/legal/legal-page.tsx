@@ -2,11 +2,12 @@ import { notFound } from "next/navigation";
 import { legalDocuments } from "@/app/[locale]/legal/legal-content";
 import { isLocale } from "@/app/lib/i18n";
 import { legalSlugs, type LegalPageKey } from "@/app/lib/legal-paths";
+import { legalSeoMetadata } from "@/app/lib/seo";
 
 export function legalMetadata(locale: string, key: LegalPageKey) {
   if (!isLocale(locale)) return {};
   const document = legalDocuments[locale][key];
-  return { title: `${document.title} — JMMC DevSign`, description: document.intro };
+  return legalSeoMetadata(locale, key, `${document.title} — JMMC DevSign`, document.intro);
 }
 
 export function LegalPage({ locale, pageKey }: { locale: string; pageKey: LegalPageKey }) {

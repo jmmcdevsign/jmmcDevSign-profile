@@ -9,7 +9,6 @@ import Image from "next/image";
 import Link from "@/app/components/site-link";
 
 import { ContactForm } from "@/app/[locale]/_components/contact-form";
-import { LegalLinks } from "@/app/[locale]/_components/legal-links";
 import { LandingCapabilities } from "@/app/[locale]/_components/landing-capabilities";
 import { LandingDemos } from "@/app/[locale]/_components/landing-demos";
 import { LandingHeroMotion } from "@/app/[locale]/_components/landing-hero-motion";
@@ -17,8 +16,11 @@ import { HeroStar, LandingHeroTransition } from "@/app/[locale]/_components/land
 import { LandingMotionLink } from "@/app/[locale]/_components/landing-motion-link";
 import { LandingProjects, type LandingProject } from "@/app/[locale]/_components/landing-projects";
 import { LandingCases } from "@/app/[locale]/_components/landing-cases";
-import { LandingServices, type LandingService } from "@/app/[locale]/_components/landing-services";
+import { ServicePackages, servicesLandingCopy } from "@/app/[locale]/_components/service-packages";
+import { formatPackagePrice, servicePackageById, servicePackageHref } from "@/app/lib/service-packages";
+import { servicesPath } from "@/app/lib/services-paths";
 import { LandingTrajectory, type TrajectoryEntry } from "@/app/[locale]/_components/landing-trajectory";
+import { SiteFooter } from "@/app/[locale]/_components/site-footer";
 import { LandingUtcClock } from "@/app/[locale]/_components/landing-utc-clock";
 import {
   Badge,
@@ -186,9 +188,9 @@ const projects: readonly LandingProject[] = [
     stack: ["Angular", "TypeScript", "Node.js"],
   },
   {
-    description: "Sistema de atención inteligente para clínicas veterinarias: triaje con IA y agenda automática por WhatsApp 24/7, recordatorios, correo integrado y dashboard de gestión con autenticación por roles y demo aislada con datos ficticios.",
+    description: "Sistema de atención inteligente para clínicas veterinarias: Vetia, chat web con triaje con IA y cálculo de ROI obligatorio antes de reservar, agenda con calendario propio y confirmación .ics por correo, dashboard de gestión con autenticación por roles y demo aislada con datos ficticios. WhatsApp Business en activación.",
     name: "Clinvetia",
-    stack: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS", "MongoDB Atlas", "Mongoose", "WhatsApp Business", "n8n", "Gemini / OpenAI", "Brevo", "reCAPTCHA Enterprise", "Google Calendar", "Docker", "Vercel"],
+    stack: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS", "MongoDB Atlas", "Mongoose", "OpenAI", "Brevo", "reCAPTCHA v3", "Calendario propio + .ics", "WhatsApp Business (en activación)", "Docker", "Vercel"],
     demo: {
       url: "https://clinvetia.com",
       adminUrl: "https://clinvetia.com/admin",
@@ -226,29 +228,6 @@ const projects: readonly LandingProject[] = [
   },
 ];
 
-const services: readonly LandingService[] = [
-  {
-    description: "Desarrollo frontend senior con Angular, React y Next.js, design systems en Storybook e interfaces accesibles y de alto rendimiento, con capacidad fullstack para llevar el producto a producción.",
-    index: "01",
-    title: "Desarrollo Web Fullstack",
-  },
-  {
-    description: "Automatización inteligente con Claude, MCP, Skills y Agents. Integro IA en flujos de trabajo reales para optimizar procesos, conectar herramientas y potenciar la productividad de tu negocio.",
-    index: "02",
-    title: "IA y Automatización",
-  },
-  {
-    description: "Diseño y gestión de infraestructura cloud con Docker, AWS y CI/CD. Automatización de deploys, escalado y monitorización para entornos de producción.",
-    index: "03",
-    title: "Infraestructura DevOps",
-  },
-  {
-    description: "Acompaño a equipos de producto desde la estrategia técnica hasta la entrega: arquitectura frontend, code review, design systems y decisiones UX orientadas a impacto de negocio.",
-    index: "04",
-    title: "Consultoría Técnica",
-  },
-];
-
 function SectionHeader({
   action,
   section,
@@ -260,12 +239,12 @@ function SectionHeader({
 }>) {
   const t = usePublicCopy();
   return (
-    <header className="flex flex-wrap items-end justify-between gap-space-lg border-b border-border pb-space-lg">
-      <div>
-        <p className="font-mono text-mono-code uppercase tracking-[0.16em] text-accent-text">
+    <header className="flex min-w-0 flex-wrap items-end justify-between gap-space-lg border-b border-border pb-space-lg">
+      <div className="min-w-0">
+        <p className="break-words font-mono text-mono-code uppercase tracking-[0.16em] text-accent-text">
           {`[ SECTION // ${section.index} ]`} {t(section.eyebrow)}
         </p>
-        <h2 className="mt-space-sm max-w-4xl font-headline text-headline-xl-mobile uppercase leading-none tracking-[-0.02em] text-primary lg:text-display-hero" id={`${section.id}-title`}>
+        <h2 className="mt-space-sm max-w-4xl break-words font-headline text-headline-xl-mobile uppercase leading-none tracking-[-0.02em] text-primary lg:text-display-hero" id={`${section.id}-title`}>
           {t(section.title)}
         </h2>
       </div>
@@ -373,20 +352,20 @@ function HeroSection() {
           <span className="flex min-w-0 items-center justify-self-end gap-space-sm"><span aria-hidden="true" className="size-2 shrink-0 bg-accent motion-safe:animate-pulse" /><LandingUtcClock /></span>
         </div>
 
-        <div className="relative z-10 grid gap-space-md py-space-md text-center max-lg:[@media(max-height:38rem)]:gap-space-sm max-lg:[@media(max-height:38rem)]:py-space-sm lg:gap-space-lg lg:py-space-xl" data-hero-element="stage">
+        <div className="relative z-10 grid grid-cols-1 gap-space-md py-space-md text-center max-lg:[@media(max-height:38rem)]:gap-space-sm max-lg:[@media(max-height:38rem)]:py-space-sm lg:gap-space-lg lg:py-space-xl" data-hero-element="stage">
           <p className="font-mono text-mono-code uppercase tracking-[0.18em] text-accent-text" data-hero-element="eyebrow">JMMC // SENIOR FRONTEND DEVELOPER &amp; UX ENGINEER</p>
           <h1 className="sr-only" id="hero-title">{t("Juanma Molins — Senior Frontend Developer, design systems y experiencia de usuario")}</h1>
           <HeroMonogram />
           <p className="mx-auto max-w-2xl text-body-md text-on-surface-variant sm:text-body-lg" data-hero-element="description">
-            {t("Ayudo a equipos de producto a lanzar interfaces rápidas, accesibles y escalables con Angular, React y Next.js, design systems en Storybook y criterio UX de principio a fin.")}</p>
-          <div className="flex flex-wrap items-center justify-center gap-space-sm" data-hero-element="cta">
-            <LandingMotionLink className="inline-flex min-h-12 items-center justify-center border border-primary bg-primary px-space-lg font-headline text-label-caps uppercase tracking-[0.08em] text-primary-foreground" href="#presentacion">{t("Ver casos y proyectos")}</LandingMotionLink>
-            <LandingMotionLink className="inline-flex min-h-12 items-center justify-center border border-border-strong px-space-lg font-headline text-label-caps uppercase tracking-[0.08em] text-primary" href={localePath("/es/demos", locale)} variant="outline">{t("Abrir demos interactivas")}</LandingMotionLink>
+            {t("Ayudo a equipos de producto a lanzar interfaces rápidas, accesibles y escalables con Angular, React y Next.js, design systems en Storybook y criterio UX de principio a fin; también entrego sistemas full stack e IA y automatización con MCP, Skills y agentes.")}</p>
+          <div className="mx-auto grid grid-cols-1 w-full max-w-md items-center justify-center gap-space-sm sm:flex sm:max-w-none sm:flex-wrap" data-hero-element="cta">
+            <LandingMotionLink className="inline-flex min-h-12 w-full items-center justify-center border border-primary bg-primary px-space-lg text-center font-headline text-label-caps uppercase tracking-[0.08em] text-primary-foreground sm:w-auto" href="#proyectos">{t("Ver casos y proyectos")}</LandingMotionLink>
+            <LandingMotionLink className="inline-flex min-h-12 w-full items-center justify-center border border-border-strong px-space-lg text-center font-headline text-label-caps uppercase tracking-[0.08em] text-primary sm:w-auto" href={localePath("/es/demos", locale)} variant="outline">{t("Abrir demos interactivas")}</LandingMotionLink>
           </div>
         </div>
 
         <div className="relative z-10 border-t border-border pt-space-md text-end font-mono text-mono-code uppercase tracking-[0.12em] text-on-surface-variant max-lg:order-last max-lg:mt-space-sm" data-hero-element="rail">
-          <span>{"{ ANGULAR / REACT / DESIGN SYSTEMS / UX / MADRID }"}</span>
+          <span>{"{ ANGULAR / REACT / DESIGN SYSTEMS / FULL STACK / IA / MADRID }"}</span>
         </div>
       </LandingHeroMotion>
     </section>
@@ -399,22 +378,22 @@ function PresentationSection() {
 
   return (
     <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface px-margin py-space-xl sm:px-margin-tablet lg:px-margin-desktop lg:py-space-2xl">
-      <div className="mx-auto grid w-full max-w-[var(--layout-content-max)] gap-space-lg lg:gap-space-xl" data-hero-presentation-content>
+      <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-lg lg:gap-space-xl" data-hero-presentation-content>
         <SectionHeader aside="{ AVAILABLE FOR KEY CONTRACTS }" section={section} />
-        <div className="grid gap-space-lg lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-space-lg lg:grid-cols-12">
           <Card className="lg:col-span-7">
             <CardHeader>
               <div><CardMeta>{t("Juanma Molins / perfil profesional")}</CardMeta><CardTitle className="mt-space-sm text-headline-lg">{t("Senior Frontend Developer especializado en Angular, React y design systems")}</CardTitle></div>
               <Badge variant="active">{t("Disponible")}</Badge>
             </CardHeader>
-            <CardContent className="grid gap-space-lg">
-              <div className="grid gap-space-md text-body-lg text-on-surface-variant">
+            <CardContent className="grid grid-cols-1 gap-space-lg">
+              <div className="grid grid-cols-1 gap-space-md text-body-lg text-on-surface-variant">
                 <p className="font-headline text-headline-md uppercase leading-tight text-primary">{t("Convierto requisitos complejos en productos digitales claros, accesibles y listos para producción.")}</p>
                 <p>{t("Soy Juanma Molins, desarrollador frontend senior con más de 13 años de experiencia creando productos digitales en banca, telecomunicaciones, salud, deporte y educación. He trabajado en plataformas de gran escala como la banca online del Banco Santander y la web de Orange, especializándome en Angular y TypeScript, React y Next.js, design systems con Storybook, accesibilidad y rendimiento web.")}</p>
-                <p>{t("Mi valor diferencial es unir diseño e ingeniería en un mismo perfil: research y UX, prototipado en Figma y Adobe, componentes reutilizables documentados y código mantenible revisado en equipo. Lidero técnicamente el frontend en Custos Mobile y aplico IA con MCP, Skills y Agents solo donde aporta valor medible al producto y al proceso de desarrollo.")}</p>
+                <p>{t("Mi valor diferencial es unir diseño e ingeniería en un mismo perfil: research y UX, prototipado en Figma y Adobe, componentes reutilizables documentados y código mantenible revisado en equipo. Lidero técnicamente el frontend en Custos Mobile y aplico IA con MCP, Skills y Agents solo donde aporta valor medible al producto y al proceso de desarrollo. En productos propios como Clinvetia entrego además el sistema completo: frontend, backend, base de datos e IA aplicada.")}</p>
                 <p>{t("Colaboro con equipos que necesitan elevar la calidad de su interfaz y su sistema de diseño sin perder velocidad de entrega, desde Madrid y en remoto. Fuera del trabajo valoro viajar, hacer deporte y estar con mi familia.")}</p>
               </div>
-              <div className="grid gap-space-sm border-t border-border pt-space-lg font-mono text-mono-code uppercase tracking-[0.1em] text-on-surface-variant sm:grid-cols-3"><span>{t("Madrid / remoto")}</span><span>Angular · React · Next.js</span><span>{t("UX + design systems")}</span></div>
+              <div className="grid grid-cols-1 gap-space-sm border-t border-border pt-space-lg font-mono text-mono-code uppercase tracking-[0.1em] text-on-surface-variant sm:grid-cols-3"><span>{t("Madrid / remoto")}</span><span>Angular · React · Next.js</span><span>{t("UX + design systems")}</span></div>
               <div className="grid grid-cols-3 gap-space-md border-t border-border pt-space-lg">
                 <div className="min-w-0"><p className="font-headline text-headline-md text-primary sm:text-headline-xl">+13</p><p className="break-words font-mono text-mono-code uppercase text-on-surface-variant">{t("Años de experiencia")}</p></div>
                 <div className="min-w-0"><p className="font-headline text-headline-md text-primary sm:text-headline-xl">40</p><p className="break-words font-mono text-mono-code uppercase text-on-surface-variant">{t("Stories en Storybook")}</p></div>
@@ -424,7 +403,7 @@ function PresentationSection() {
           </Card>
 
           <Card className="max-lg:order-first lg:col-span-5">
-            <CardContent className="grid h-full gap-space-md p-space-md">
+            <CardContent className="grid grid-cols-1 h-full gap-space-md p-space-md">
               <div className="flex items-center justify-between border-b border-border pb-space-sm font-mono text-mono-code uppercase text-on-surface-variant"><span>{"{ PORTRAIT // ARCHIVE_2025 }"}</span><span className="text-accent">● LIVE</span></div>
               <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-space-sm">
                 <span aria-hidden="true" className="font-headline text-headline-xl text-outline-variant">{"{"}</span>
@@ -458,7 +437,7 @@ function DemosSection() {
 
   return (
     <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface-container-lowest px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
-      <div className="mx-auto grid w-full max-w-[var(--layout-content-max)] gap-space-xl">
+      <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-xl">
         <SectionHeader action={<Link className="font-mono text-mono-code uppercase tracking-[0.12em] text-on-surface-variant transition-colors hover:text-primary" href={localePath("/es/demos", locale)}>{t("{ ABRIR REGISTRO COMPLETO → }")}</Link>} section={section} />
         <LandingDemos />
       </div>
@@ -471,7 +450,7 @@ function SkillsSection() {
 
   return (
     <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
-      <div className="mx-auto grid w-full max-w-[var(--layout-content-max)] gap-space-xl max-md:grid-cols-1">
+      <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-xl">
         <SectionHeader aside="{ 03 / MATRIX / ACTIVE SIGNALS }" section={section} />
         <LandingCapabilities />
       </div>
@@ -485,7 +464,7 @@ function TrajectorySection() {
 
   return (
     <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface-container-lowest px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
-      <div className="mx-auto grid w-full max-w-[var(--layout-content-max)] gap-space-xl">
+      <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-xl">
         <SectionHeader aside="{ INVERSE REGISTER / 08/2018 — NOW }" section={section} />
         <LandingTrajectory entries={timeline.map((entry) => ({ ...entry, period: t(entry.period), detail: t(entry.detail) }))} />
       </div>
@@ -494,29 +473,58 @@ function TrajectorySection() {
 }
 
 function ProjectsSection() {
+  const locale = useLocale();
   const t = usePublicCopy();
   const section = landingSections.proyectos;
+  const audit = servicePackageById("auditoria");
+  const fullStack = servicePackageById("full-stack");
 
   return (
-    <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
-      <div className="mx-auto grid w-full max-w-[var(--layout-content-max)] gap-space-xl">
+    <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface px-margin py-space-2xl [scroll-margin-block-start:var(--landing-header-height)] sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
+      <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-xl">
         <SectionHeader aside="{ ARCHIVE / PRODUCT SURFACES }" section={section} />
         <LandingProjects projects={projects.map((project) => ({ ...project, description: t(project.description) }))} />
         <LandingCases />
+        {audit && fullStack ? (
+          <p className="max-w-3xl text-body-md text-on-surface-variant">
+            {locale === "es"
+              ? "¿Quieres este nivel en tu producto? Empieza por la "
+              : "Want this level in your product? Start with the "}
+            <Link className="text-primary underline underline-offset-4 transition-colors hover:text-accent" href={servicePackageHref(locale, audit)}>
+              {`${audit.copy[locale].name} (${formatPackagePrice(audit, locale)})`}
+            </Link>
+            {locale === "es" ? " o encarga el " : " or commission the "}
+            <Link className="text-primary underline underline-offset-4 transition-colors hover:text-accent" href={servicePackageHref(locale, fullStack)}>
+              {`${fullStack.copy[locale].name} (${formatPackagePrice(fullStack, locale)})`}
+            </Link>
+            {locale === "es" ? ", con alcance y precio por escrito antes de empezar." : ", with scope and price in writing before kickoff."}
+          </p>
+        ) : null}
       </div>
     </section>
   );
 }
 
 function ServicesSection() {
-  const t = usePublicCopy();
+  const locale = useLocale();
   const section = landingSections.servicios;
 
   return (
-    <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface-container-lowest px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
-      <div className="mx-auto grid w-full max-w-[var(--layout-content-max)] gap-space-xl">
-        <SectionHeader aside="{ CONTRACTS / CLEAR SCOPE / REAL DELIVERY }" section={section} />
-        <LandingServices services={services.map((service) => ({ ...service, title: t(service.title), description: t(service.description) }))} />
+    <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface-container-lowest px-margin py-space-2xl [scroll-margin-block-start:var(--landing-header-height)] sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
+      <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-xl">
+        <SectionHeader
+          action={
+            <Link
+              className="font-mono text-mono-code uppercase tracking-[0.12em] text-on-surface-variant transition-colors hover:text-accent"
+              href={servicesPath(locale)}
+            >
+              {servicesLandingCopy[locale].allPackages}
+            </Link>
+          }
+          aside="{ CONTRACTS / CLEAR SCOPE / REAL DELIVERY }"
+          section={section}
+        />
+        <ServicePackages locale={locale} />
       </div>
     </section>
   );
@@ -528,8 +536,8 @@ function BlogSection({ children }: Readonly<{ children: React.ReactNode }>) {
   const section = landingSections.blog;
 
   return (
-    <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
-      <div className="mx-auto grid w-full max-w-[var(--layout-content-max)] gap-space-xl">
+    <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface px-margin py-space-2xl [scroll-margin-block-start:var(--landing-header-height)] sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
+      <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-xl">
         <SectionHeader action={<Link className="font-mono text-mono-code uppercase tracking-[0.12em] text-on-surface-variant transition-colors hover:text-accent" href={localePath("/es/blog/editor", locale)}>{t("{ ACCESO MIEMBROS [✦] }")}</Link>} section={section} />
         {children}
       </div>
@@ -543,18 +551,18 @@ function ContactSection() {
 
   return (
     <section aria-labelledby={`${section.id}-title`} className="border-b border-border bg-surface-container-lowest px-margin py-space-2xl sm:px-margin-tablet lg:px-margin-desktop" id={section.id}>
-      <div className="mx-auto grid w-full max-w-[var(--layout-content-max)] gap-space-xl">
-        <header className="mx-auto grid max-w-4xl gap-space-md text-center">
+      <div className="mx-auto grid grid-cols-1 w-full min-w-0 max-w-[var(--layout-content-max)] [&>*]:min-w-0 [&>*]:max-w-full gap-space-xl">
+        <header className="mx-auto grid grid-cols-1 max-w-4xl gap-space-md text-center">
           <p className="font-mono text-mono-code uppercase tracking-[0.16em] text-accent-text">{`[ SECTION // ${section.index} // ${t("TRANSMISIÓN DIRECTA")} ]`}</p>
           <h2 className="font-headline text-headline-xl-mobile uppercase leading-none tracking-[-0.02em] text-primary lg:text-display-hero" id={`${section.id}-title`}>{`{ ${t(section.title)} }`}</h2>
           <p className="text-body-lg text-on-surface-variant">{t("Disponible para liderazgo de arquitectura técnica, auditorías de rendimiento crítico y contratos de ingeniería avanzada.")}</p>
         </header>
 
-        <div className="mx-auto grid w-full max-w-5xl items-start gap-gutter-desktop lg:grid-cols-12">
-          <div className="flex flex-col justify-between gap-space-xl bg-surface-container p-space-lg lg:col-span-5">
+        <div className="mx-auto grid grid-cols-1 w-full max-w-5xl items-start gap-gutter-desktop lg:grid-cols-12">
+          <div className="flex min-w-0 flex-col justify-between gap-space-xl bg-surface-container p-space-lg lg:col-span-5">
             <div>
               <div className="mb-space-lg border-b border-border pb-space-sm font-mono text-mono-code text-accent">{`{ ${t("TELEMETRÍA DE CONTACTO")} }`}</div>
-              <div className="grid gap-space-lg font-mono text-mono-code">
+              <div className="grid grid-cols-1 gap-space-lg font-mono text-mono-code">
                 <div>
                   <p className="text-[0.6875rem] uppercase text-on-surface-variant">Direct dispatch:</p>
                   <a className="break-all font-headline text-headline-md text-primary transition-colors hover:text-accent" href="mailto:hola@jmmcdevsign.com">hola@jmmcdevsign.com</a>
@@ -572,32 +580,18 @@ function ContactSection() {
             <div className="border-t border-border pt-space-md">
               <p className="mb-space-sm font-mono text-mono-code text-on-surface-variant">{t("[ REDES SIN RUIDO ]")}</p>
               <div className="flex flex-wrap gap-space-sm font-mono text-mono-code">
-                <a className="bg-surface-container-high px-space-sm py-space-xs text-on-surface transition-colors hover:bg-surface-container-highest hover:text-primary" href="https://github.com/jmmolins87" rel="noreferrer" target="_blank">[ GITHUB ]</a>
-                <a className="cursor-pointer bg-surface-container-high px-space-sm py-space-xs text-on-surface transition-colors hover:bg-surface-container-highest hover:text-primary" href="https://www.linkedin.com/in/juanma-molins-cortes" rel="noreferrer" target="_blank">[ LINKEDIN ]</a>
+                <a className="bg-surface-container-high px-space-sm py-space-xs text-on-surface transition-colors hover:bg-surface-container-highest hover:text-primary" href="https://github.com/jmmcdevsign" rel="noreferrer" target="_blank">[ GITHUB ]</a>
+                <a className="cursor-pointer bg-surface-container-high px-space-sm py-space-xs text-on-surface transition-colors hover:bg-surface-container-highest hover:text-primary" href="https://www.linkedin.com/in/jmmcdevsign" rel="noreferrer" target="_blank">[ LINKEDIN ]</a>
               </div>
             </div>
           </div>
 
-          <div className="bg-surface-container p-space-lg md:p-space-xl lg:col-span-7">
+          <div className="min-w-0 bg-surface-container p-space-lg md:p-space-xl lg:col-span-7">
             <ContactForm />
           </div>
         </div>
       </div>
     </section>
-  );
-}
-
-function LandingFooter() {
-  const t = usePublicCopy();
-  return (
-    <footer className="bg-surface px-margin py-space-lg sm:px-margin-tablet lg:px-margin-desktop">
-      <div className="mx-auto grid w-full max-w-[var(--layout-content-max)] items-center gap-space-md text-center font-mono text-mono-code uppercase tracking-[0.12em] text-on-surface-variant sm:grid-cols-[1fr_auto_1fr] sm:text-start">
-        <span>{t("JMMC / entorno editorial brutalista")}</span>
-        <span className="sm:justify-self-center">{"{ STATUS: ALL SYSTEMS OPERATIONAL ✦ }"}</span>
-        <a className="transition-colors hover:text-primary sm:justify-self-end" href="mailto:hola@jmmcdevsign.com">hola@jmmcdevsign.com</a>
-      </div>
-      <LegalLinks className="mt-space-md justify-center sm:justify-start" />
-    </footer>
   );
 }
 
@@ -617,7 +611,7 @@ export function LandingPage({ blog }: Readonly<{ blog: React.ReactNode }>) {
       <ServicesSection />
       <BlogSection>{blog}</BlogSection>
       <ContactSection />
-      <LandingFooter />
+      <SiteFooter />
     </main>
   );
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatLandingPostDate, mapLandingCarouselPost } from "@/app/[locale]/_components/landing-blog-section";
+import { formatLandingPostDate, mapLandingCarouselPost, postHasVideo } from "@/app/[locale]/_components/landing-blog-section";
 import type { PostDraft } from "@/app/[locale]/blog/domain";
 import { COVER_ASSETS, POST_FIXTURES } from "@/tests/fixtures/post-fixtures";
 
@@ -25,6 +25,22 @@ describe("landing publication archive mapping", () => {
     expect(entry.imageAlt).toBe(COVER_ASSETS[0].alt);
     expect(entry.title).toBe(publishedPost.title);
     expect(entry.description).toBe(publishedPost.excerpt);
+    expect(entry.tags).toEqual(publishedPost.tags);
+    expect(entry.hasVideo).toBe(false);
+  });
+
+  it("carries the english tags and detects the embedded video", () => {
+    const withVideo: PostDraft = {
+      ...POST_FIXTURES[2],
+      bodyMarkdown: "Intro\n\n::youtube[6APC1e76oEM]\n\nCierre",
+      english: { ...POST_FIXTURES[2].english, bodyMarkdown: "Intro\n\nhttps://youtu.be/6APC1e76oEM" },
+    };
+
+    expect(mapLandingCarouselPost(withVideo, COVER_ASSETS[1], "es").hasVideo).toBe(true);
+    const english = mapLandingCarouselPost(withVideo, COVER_ASSETS[1], "en");
+    expect(english.hasVideo).toBe(true);
+    expect(english.tags).toEqual(["agents", "automation", "observability"]);
+    expect(postHasVideo("Mira https://www.youtube.com/watch?v=6APC1e76oEM en el texto")).toBe(false);
   });
 
   it("translates the editorial copy for the english landing", () => {

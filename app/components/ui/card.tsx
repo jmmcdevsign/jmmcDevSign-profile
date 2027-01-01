@@ -3,15 +3,15 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/app/components/ui/utils";
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLElement>) {
-  return <article className={cn("border border-border bg-surface-container", className)} {...props} />;
+  return <article className={cn("min-w-0 max-w-full border border-border bg-surface-container", className)} {...props} />;
 }
 
 export function CardHeader({ className, ...props }: HTMLAttributes<HTMLElement>) {
-  return <header className={cn("flex flex-wrap items-start justify-between gap-space-md border-b border-border p-space-lg", className)} {...props} />; // taste-skill-ignore: editorial card rule from DESIGN.md
+  return <header className={cn("flex min-w-0 max-w-full flex-wrap items-start justify-between gap-space-md border-b border-border p-space-lg", className)} {...props} />; // taste-skill-ignore: editorial card rule from DESIGN.md
 }
 
 export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
-  return <h3 className={cn("font-headline text-headline-md uppercase text-primary", className)} {...props} />;
+  return <h3 className={cn("min-w-0 break-words font-headline text-headline-md uppercase text-primary", className)} {...props} />;
 }
 
 export function CardMeta({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {
@@ -19,7 +19,7 @@ export function CardMeta({ className, ...props }: HTMLAttributes<HTMLParagraphEl
 }
 
 export function CardContent({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("p-space-lg", className)} {...props} />;
+  return <div className={cn("min-w-0 max-w-full p-space-lg", className)} {...props} />;
 }
 
 export function CardFooter({ className, ...props }: HTMLAttributes<HTMLElement>) {
@@ -32,5 +32,5 @@ export type CardStackProps = {
 };
 
 export function CardStack({ children, className }: CardStackProps) {
-  return <div className={cn("grid gap-space-lg", className)}>{children}</div>;
+  return <div className={cn("grid w-full min-w-0 max-w-full grid-cols-1 gap-space-lg", className)}>{children}</div>;
 }

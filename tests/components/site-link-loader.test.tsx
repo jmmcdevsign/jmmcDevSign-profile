@@ -24,6 +24,21 @@ describe("brand loader overlay", () => {
     expect(loader).toHaveAttribute("data-loader-overlay");
     expect(loader.className).toContain("fixed");
     expect(loader.className).toContain("inset-0");
+    expect(loader.className).toContain("h-dvh");
+    expect(loader.className).toContain("w-screen");
+    expect(loader.className).toContain("backdrop-blur-md");
+  });
+
+  it("portals the overlay to body so transformed ancestors cannot shrink the blur", () => {
+    render(
+      <div style={{ backdropFilter: "blur(2px)", height: 120, transform: "translateX(10px)", width: 200 }}>
+        <LoadingState label="Cargando dentro de una tarjeta" />
+      </div>,
+    );
+    const loader = screen.getByRole("status", { name: "Cargando dentro de una tarjeta" });
+    // Direct child of <body>: no ancestor can become its containing
+    // block, so fixed inset-0 is the whole viewport, not the card.
+    expect(loader.parentElement).toBe(document.body);
   });
 
   it("shows the overlay while scrolling to a menu section and removes it on arrival", () => {

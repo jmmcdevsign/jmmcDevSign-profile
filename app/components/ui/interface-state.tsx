@@ -1,20 +1,12 @@
 import { useId, type ReactNode } from "react";
 
+import { BrandLoaderOverlay } from "@/app/components/ui/brand-loader-overlay";
+
 export function LoadingState({ label = "Cargando datos" }: { label?: string; variant?: "inline" | "page" }) {
-  return (
-    <div
-      aria-label={label}
-      className="pointer-events-none fixed inset-0 z-[90] grid place-items-center bg-background/40 px-margin backdrop-blur-md"
-      data-brand-loader=""
-      data-loader-overlay=""
-      role="status"
-    >
-      <span aria-hidden="true" className="animate-pulse font-mono text-headline-md tracking-[0.08em] text-accent">
-        {"{JM}"}
-      </span>
-      <span className="sr-only">{label}</span>
-    </div>
-  );
+  // Always the full-screen blurred overlay, whatever the variant: the
+  // portal in BrandLoaderOverlay keeps it covering the whole viewport
+  // even inside transformed or filtered ancestors.
+  return <BrandLoaderOverlay label={label} />;
 }
 
 export type EmptyStateProps = {

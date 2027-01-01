@@ -2,7 +2,6 @@
 
 import NextLink, { useLinkStatus } from "next/link";
 import { useEffect, useRef, useState, type ComponentProps, type MouseEvent } from "react";
-import { createPortal } from "react-dom";
 
 import { LoadingState } from "@/app/components/ui/interface-state";
 import { useCopy } from "@/app/lib/locale-context";
@@ -77,9 +76,7 @@ export default function SiteLink({ children, href, onClick, ...props }: Componen
     <NextLink {...props} href={href} onClick={handleClick}>
       {children}
       {typeof href === "string" && href.startsWith("/") && <PendingNavigation href={href} />}
-      {isScrollingToSection
-        ? createPortal(<LoadingState label={scrollLabel} variant="page" />, document.body)
-        : null}
+      {isScrollingToSection ? <LoadingState label={scrollLabel} variant="page" /> : null}
     </NextLink>
   );
 }

@@ -17,6 +17,7 @@ const copy = {
     mute: "Silenciar",
     unmute: "Activar sonido",
     fullscreen: "Pantalla completa",
+    exitFullscreen: "Salir de pantalla completa",
     progress: "Progreso del vídeo",
     notice: "Al pulsar, el vídeo se carga desde YouTube (Google), que puede instalar cookies.",
     title: "Vídeo",
@@ -28,6 +29,7 @@ const copy = {
     mute: "Mute",
     unmute: "Unmute",
     fullscreen: "Full screen",
+    exitFullscreen: "Exit full screen",
     progress: "Video progress",
     notice: "When you press play, the video loads from YouTube (Google), which may set cookies.",
     title: "Video",
@@ -57,6 +59,8 @@ export function YouTubeFacade({ variant = "landscape", videoId }: { variant?: "l
   const [muted, setMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [pseudoFullscreen, setPseudoFullscreen] = useState(false);
   const posters = posterSources(variant, videoId);
   const [posterIndex, setPosterIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -134,6 +138,58 @@ export function YouTubeFacade({ variant = "landscape", videoId }: { variant?: "l
     command("seekTo", [value, true]);
   };
 
+  useEffect(() => {
+    const syncFullscreen = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    document.addEventListener("webkitfullscreenchange", syncFullscreen);
+    return () => {
+      document.removeEventListener("fullscreenchange", syncFullscreen);
+      document.removeEventListener("webkitfullscreenchange", syncFullscreen);
+    };
+  }, []);
+
+  const toggleFullscreen = async () => {
+    type FullscreenElement = HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+    };
+    type FullscreenDocument = Document & {
+      webkitExitFullscreen?: () => Promise<void> | void;
+      webkitFullscreenElement?: Element | null;
+    };
+    const doc = document as FullscreenDocument;
+    if (pseudoFullscreen) { setPseudoFullscreen(false); return; }
+    try {
+      if (document.fullscreenElement || doc.webkitFullscreenElement) {
+        await (document.exitFullscreen?.() ?? doc.webkitExitFullscreen?.());
+        return;
+      }
+      const targets = [containerRef.current, iframeRef.current] as (FullscreenElement | null)[];
+      for (const target of targets) {
+        const request = target?.requestFullscreen ?? target?.webkitRequestFullscreen;
+        if (!target || !request) continue;
+        try {
+          await request.call(target);
+          return;
+        } catch {
+          // Try the next target (iframe) before the external fallback.
+        }
+      }
+      throw new Error("Fullscreen unavailable");
+    } catch {
+      // iPhone Safari has no element fullscreen: use an in-page custom fullscreen.
+      setPseudoFullscreen(true);
+    }
+  };
+
+  useEffect(() => {
+    if (!pseudoFullscreen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setPseudoFullscreen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = previous; window.removeEventListener("keydown", onKey); };
+  }, [pseudoFullscreen]);
+
   const embedParams = new URLSearchParams({
     autoplay: autoplay ? "1" : "0",
     controls: "0",
@@ -149,9 +205,11 @@ export function YouTubeFacade({ variant = "landscape", videoId }: { variant?: "l
   return (
     <div
       className={
-        variant === "short"
-          ? "group relative mx-auto aspect-[9/16] w-full max-w-sm overflow-hidden border border-border bg-surface-container-lowest"
-          : "group relative aspect-video w-full overflow-hidden border border-border bg-surface-container-lowest"
+        pseudoFullscreen
+          ? "group fixed inset-0 z-[100] h-[100dvh] w-screen overflow-hidden border-0 bg-black"
+          : variant === "short"
+          ? "group relative mx-auto aspect-[9/16] w-full max-w-sm overflow-hidden border border-border bg-surface-container-lowest [&:fullscreen]:aspect-auto [&:fullscreen]:h-full [&:fullscreen]:max-w-none"
+          : "group relative aspect-video w-full overflow-hidden border border-border bg-surface-container-lowest [&:fullscreen]:aspect-auto [&:fullscreen]:h-full [&:fullscreen]:max-w-none"
       }
       data-youtube-variant={variant}
       ref={containerRef}
@@ -159,7 +217,7 @@ export function YouTubeFacade({ variant = "landscape", videoId }: { variant?: "l
       {loaded ? (
         <>
           <iframe
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share"
             allowFullScreen
             className="pointer-events-none h-full w-full"
             loading="lazy"
@@ -174,23 +232,23 @@ export function YouTubeFacade({ variant = "landscape", videoId }: { variant?: "l
             src={`https://www.youtube-nocookie.com/embed/${videoId}?${embedParams.toString()}`}
             title={t.title}
           />
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between bg-background/70 px-space-md py-space-sm font-mono text-mono-code uppercase text-accent backdrop-blur-sm">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between bg-background/70 px-space-md py-space-sm font-mono text-mono-code uppercase text-accent backdrop-blur-sm">
             <span>{"{ VIDEO // JMMC }"}</span>
             <span className="text-on-surface-variant">{variant === "short" ? "9:16" : "16:9"}</span>
           </div>
-          {!playing ? (
-            <button
-              aria-label={ended ? t.replay : t.play}
-              className="absolute inset-0 flex cursor-pointer items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              onClick={togglePlay}
-              type="button"
-            >
+          <button
+            aria-label={playing ? t.pause : ended ? t.replay : t.play}
+            className="absolute inset-0 flex cursor-pointer items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            onClick={togglePlay}
+            type="button"
+          >
+            {!playing ? (
               <span aria-hidden="true" className="flex h-16 w-16 items-center justify-center border border-accent bg-background/85 font-mono text-headline-md text-accent">
                 {ended ? "↺" : "▶"}
               </span>
-            </button>
-          ) : null}
-          <div className="absolute inset-x-0 bottom-0 flex items-center gap-space-sm border-t border-accent/40 bg-background/90 px-space-md py-space-sm backdrop-blur-sm">
+            ) : null}
+          </button>
+          <div className="absolute inset-x-0 bottom-0 z-10 flex items-center gap-space-sm border-t border-accent/40 bg-background/90 px-space-md py-space-sm backdrop-blur-sm">
             <button
               aria-label={playing ? t.pause : ended ? t.replay : t.play}
               className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center border border-accent font-mono text-accent transition-colors hover:bg-accent hover:text-background focus-visible:outline-2 focus-visible:outline-accent"
@@ -221,9 +279,10 @@ export function YouTubeFacade({ variant = "landscape", videoId }: { variant?: "l
               <span aria-hidden="true">{muted ? "✕" : "♪"}</span>
             </button>
             <button
-              aria-label={t.fullscreen}
+              aria-label={isFullscreen || pseudoFullscreen ? t.exitFullscreen : t.fullscreen}
+              aria-pressed={isFullscreen || pseudoFullscreen}
               className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center border border-border font-mono text-primary transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
-              onClick={() => void containerRef.current?.requestFullscreen?.()}
+              onClick={() => void toggleFullscreen()}
               type="button"
             >
               <span aria-hidden="true">⛶</span>
