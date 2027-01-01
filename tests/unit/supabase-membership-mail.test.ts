@@ -39,6 +39,20 @@ describe("membership mail", () => {
     });
   });
 
+  it("sends through Brevo as fallback transport", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 201 }));
+    await expect(sendMembershipMail(
+      { kind: "brevo", apiKey: "brevo-key", from: "JMMC <hola@example.test>" },
+      { recipient: "hola@example.test", replyTo: "visitor@example.test", subject: "Hola", text: "Texto" },
+      "portfolio-contact/1",
+      fetcher,
+    )).resolves.toEqual({ result: "sent", error: null });
+    expect(fetcher.mock.calls[0][0]).toBe("https://api.brevo.com/v3/smtp/email");
+    const body = JSON.parse(String(fetcher.mock.calls[0][1]?.body));
+    expect(body.sender).toEqual({ name: "JMMC", email: "hola@example.test" });
+    expect(body.replyTo).toEqual({ email: "visitor@example.test" });
+  });
+
   it("personalizes approval links and escapes user-supplied HTML", () => {
     const notification = renderRequestMail({
       siteUrl: "https://example.test",
