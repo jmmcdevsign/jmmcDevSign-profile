@@ -12,7 +12,7 @@ import {
   servicePackageHref,
   servicePackages,
 } from "@/app/lib/service-packages";
-import { servicesPath } from "@/app/lib/services-paths";
+import { serviceDemoPath, servicesPath } from "@/app/lib/services-paths";
 import { projectScopes } from "@/app/[locale]/_components/contact-scopes";
 
 describe("service packages", () => {
@@ -58,6 +58,20 @@ describe("service packages", () => {
     expect(localePath("/en/services/frontend-ux-audit", "es")).toBe("/es/servicios/auditoria-frontend-ux");
     expect(localePath("/en/services/ai-automation", "es")).toBe("/es/servicios/ia-automatizacion");
     expect(localePath("/es/servicios", "es")).toBe("/es/servicios");
+  });
+
+  it.each([
+    ["auditoria", "auditoria-frontend-ux", "frontend-ux-audit"],
+    ["design-system", "design-system", "design-system"],
+    ["ia-automatizacion", "ia-automatizacion", "ai-automation"],
+    ["full-stack", "sistema-full-stack", "full-stack-system"],
+  ] as const)("keeps %s on its demo when switching languages", (id, spanishSlug, englishSlug) => {
+    const es = `/es/servicios/${spanishSlug}/demo`;
+    const en = `/en/services/${englishSlug}/demo`;
+    expect(serviceDemoPath("es", id)).toBe(es);
+    expect(serviceDemoPath("en", id)).toBe(en);
+    expect(localePath(es, "en")).toBe(en);
+    expect(localePath(`${en}?from=portfolio#demo`, "es")).toBe(`${es}?from=portfolio#demo`);
   });
 
   it("links each package to its detail page and to a prefilled booking contact", () => {

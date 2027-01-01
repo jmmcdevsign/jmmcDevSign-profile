@@ -22,25 +22,38 @@ function applyTheme(preference: ThemePreference) {
   root.classList.toggle("light", !dark);
 }
 
-function subscribe(onStoreChange: () => void) {
+function subscribe(onStoreChange?: () => void) {
   const media = window.matchMedia(QUERY);
   const syncSystem = () => {
     if (getThemeSnapshot() === "system") applyTheme("system");
-    onStoreChange();
+    onStoreChange?.();
   };
   const syncStorage = (event: StorageEvent) => {
     if (event.key !== THEME_STORAGE_KEY) return;
     if (event.newValue === "dark" || event.newValue === "light" || event.newValue === "system") applyTheme(event.newValue);
-    onStoreChange();
+    onStoreChange?.();
   };
   media.addEventListener("change", syncSystem);
-  window.addEventListener(THEME_CHANGE_EVENT, onStoreChange);
+  if (onStoreChange) window.addEventListener(THEME_CHANGE_EVENT, onStoreChange);
   window.addEventListener("storage", syncStorage);
   return () => {
     media.removeEventListener("change", syncSystem);
-    window.removeEventListener(THEME_CHANGE_EVENT, onStoreChange);
+    if (onStoreChange) window.removeEventListener(THEME_CHANGE_EVENT, onStoreChange);
     window.removeEventListener("storage", syncStorage);
   };
+}
+
+// A standalone error document may mount without the root layout's theme script.
+export function syncPageTheme() {
+  if (!document.documentElement.dataset.themePreference) {
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      applyTheme(saved === "light" || saved === "system" ? saved : "dark");
+    } catch {
+      applyTheme(getThemeSnapshot());
+    }
+  }
+  return subscribe();
 }
 
 function ThemeIcon({ theme }: { theme: ThemePreference }) {

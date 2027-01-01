@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { POST_SLUG_PATTERN } from "@/app/[locale]/blog/domain/post-types";
 import { publicPostRepository } from "@/app/[locale]/blog/repositories/public-post-repository";
 import { isLocale } from "@/app/lib/i18n";
+import { servicePackageIdFromSlug, servicesSlugs } from "@/app/lib/services-paths";
 import { refreshSupabaseSession } from "@/app/lib/supabase/proxy";
 
 async function missingPublicPost(request: NextRequest) {
@@ -30,9 +31,14 @@ async function missingPublicPost(request: NextRequest) {
 }
 
 export async function proxy(request: NextRequest) {
-  const locale = request.nextUrl.pathname.split("/")[1];
+  const { pathname } = request.nextUrl;
+  const locale = pathname.split("/")[1];
   if (!locale) return NextResponse.next();
-  if (!isLocale(locale)) {
+  // Reject unknown packages before the streamed page commits an HTTP 200.
+  const service = /^\/(?:es|en)\/(services|servicios)(?:\/([^/]+)(?:\/demo)?)?\/?$/.exec(pathname);
+  if (!isLocale(locale) || (service && (
+    service[1] !== servicesSlugs[locale] || (service[2] && !servicePackageIdFromSlug(locale, service[2]))
+  ))) {
     return NextResponse.rewrite(new URL("/_not-found", request.url), { status: 404 });
   }
   return refreshSupabaseSession(request, await missingPublicPost(request));

@@ -11,6 +11,7 @@ vi.mock("next/link", () => ({
 }));
 
 import { ServicePackageDetail, ServicePackages, ServicesCtaBanner, ServicesLanding } from "@/app/[locale]/_components/service-packages";
+import { servicePackageHref, servicePackages } from "@/app/lib/service-packages";
 
 describe("service packages section", () => {
   it("shows the four packages with prices and links to each detail page in Spanish", () => {
@@ -100,8 +101,16 @@ describe("services landing", () => {
 });
 
 describe("service package detail page", () => {
-  it("shows scope, deliverables, process, timeline and expandable FAQ in Spanish", async () => {
-    const { servicePackages } = await import("@/app/lib/service-packages");
+  for (const locale of ["es", "en"] as const) {
+    it.each(servicePackages)(`opens the $id demo in the same tab (${locale})`, (servicePackage) => {
+      render(<ServicePackageDetail locale={locale} servicePackage={servicePackage} />);
+      const link = screen.getByRole("link", { name: locale === "es" ? "Ver demo" : "View demo" });
+      expect(link).toHaveAttribute("href", `${servicePackageHref(locale, servicePackage)}/demo`);
+      expect(link).not.toHaveAttribute("target", "_blank");
+    });
+  }
+
+  it("shows scope, deliverables, process, timeline and expandable FAQ in Spanish", () => {
     const fullStack = servicePackages.find((candidate) => candidate.id === "full-stack")!;
     const { container } = render(<ServicePackageDetail locale="es" servicePackage={fullStack} />);
 
@@ -130,8 +139,7 @@ describe("service package detail page", () => {
     );
   });
 
-  it("renders the English detail with localized booking link", async () => {
-    const { servicePackages } = await import("@/app/lib/service-packages");
+  it("renders the English detail with localized booking link", () => {
     render(<ServicePackageDetail locale="en" servicePackage={servicePackages[0]} />);
 
     expect(screen.getByRole("heading", { level: 1, name: "Frontend & UX audit" })).toBeInTheDocument();

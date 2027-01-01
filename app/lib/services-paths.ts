@@ -27,6 +27,10 @@ export function servicePackagePath(locale: Locale, packageId: string): string {
   return `${servicesPath(locale)}/${slug}`;
 }
 
+export function serviceDemoPath(locale: Locale, packageId: string): string {
+  return `${servicePackagePath(locale, packageId)}/demo`;
+}
+
 export function servicePackageIdFromSlug(locale: Locale, slug: string): string | undefined {
   return Object.entries(servicePackageSlugs).find(([, slugs]) => slugs[locale] === slug)?.[0];
 }
