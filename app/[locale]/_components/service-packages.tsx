@@ -2,7 +2,7 @@ import Link from "@/app/components/site-link";
 import { Card, CardContent, CardFooter, CardHeader, CardMeta, CardTitle } from "@/app/components/ui";
 import type { Locale } from "@/app/lib/i18n";
 import { servicePackageDetails } from "@/app/lib/service-package-details";
-import { servicesPath } from "@/app/lib/services-paths";
+import { serviceDemoPath, servicesPath } from "@/app/lib/services-paths";
 import {
   formatPackagePrice,
   serviceBookingHref,
@@ -342,6 +342,7 @@ export function ServicesLanding({ locale }: Readonly<{ locale: Locale }>) {
 const detailCopy = {
   en: {
     allPackages: "← All packages",
+    demo: "View demo",
     bookByEmail: "or book by email",
     deliverables: "Deliverables",
     deliverablesEyebrow: "[ DELIVERABLES // WHAT YOU GET ]",
@@ -359,6 +360,7 @@ const detailCopy = {
   },
   es: {
     allPackages: "← Todos los paquetes",
+    demo: "Ver demo",
     bookByEmail: "o reserva por correo",
     deliverables: "Entregables",
     deliverablesEyebrow: "[ ENTREGABLES // QUÉ RECIBES ]",
@@ -477,6 +479,16 @@ export function ServicePackageDetail({
                 <span aria-hidden="true">✦</span>
                 {copy.cta}
               </Link>
+              {/* A client transition between detail and demo retains the previous title and canonical. */}
+              <a
+                className="inline-flex min-h-12 items-center justify-center gap-space-sm border border-accent-text px-space-lg font-headline text-label-caps uppercase tracking-[0.08em] text-accent-text transition-colors hover:bg-primary hover:text-primary-foreground"
+                href={serviceDemoPath(locale, servicePackage.id)}
+              >
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M3 1.5 14 8 3 14.5Z" />
+                </svg>
+                {labels.demo}
+              </a>
               <a
                 className="text-center font-mono text-mono-code uppercase tracking-[0.08em] text-on-surface-variant transition-colors hover:text-accent"
                 href={serviceBookingMailto(locale, servicePackage)}

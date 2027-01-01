@@ -13,12 +13,14 @@ import {
   privateMetadata,
   profilePageJsonLd,
   serializeJsonLd,
+  serviceDemoMetadata,
   servicePackageJsonLd,
   servicePackageMetadata,
   servicesJsonLd,
   servicesMetadata,
   siteJsonLd,
 } from "@/app/lib/seo";
+import { servicePackageHref, servicePackages } from "@/app/lib/service-packages";
 import { POST_FIXTURES } from "@/tests/fixtures/post-fixtures";
 import { config as proxyConfig } from "@/proxy";
 
@@ -59,6 +61,22 @@ describe("seo metadata", () => {
     expect(es.title).not.toBe(en.title);
     expect(es.alternates?.canonical).toBe("https://www.jmmcdevsign.com/es/demos/agent-builder");
     expect(en.alternates?.canonical).toBe("https://www.jmmcdevsign.com/en/demos/agent-builder");
+  });
+
+  it.each(servicePackages)("lists the canonical $id demos with reciprocal language links", (servicePackage) => {
+    const es = `https://www.jmmcdevsign.com${servicePackageHref("es", servicePackage)}/demo`;
+    const en = `https://www.jmmcdevsign.com${servicePackageHref("en", servicePackage)}/demo`;
+    const languages = { es, en, "x-default": es };
+    const entries = buildSitemapEntries(POST_FIXTURES);
+    for (const locale of ["es", "en"] as const) {
+      const metadata = serviceDemoMetadata(locale, servicePackage);
+      expect(metadata.title).toContain(servicePackage.copy[locale].name);
+      expect(metadata.title).not.toBe(servicePackageMetadata(locale, servicePackage).title);
+      expect(metadata.alternates).toMatchObject({ canonical: languages[locale], languages });
+      const matches = entries.filter(({ url }) => url === languages[locale]);
+      expect(matches).toHaveLength(1);
+      expect(matches[0].alternates?.languages).toEqual(languages);
+    }
   });
 
   it("services landing gets localized metadata with prices and hreflang", () => {
@@ -243,8 +261,7 @@ describe("services json-ld", () => {
 });
 
 describe("service package detail seo", () => {
-  it("gives each detail page localized metadata with price, canonical and hreflang", async () => {
-    const { servicePackages } = await import("@/app/lib/service-packages");
+  it("gives each detail page localized metadata with price, canonical and hreflang", () => {
     const fullStack = servicePackages.find((candidate) => candidate.id === "full-stack")!;
     const es = servicePackageMetadata("es", fullStack);
     const en = servicePackageMetadata("en", fullStack);
@@ -263,7 +280,6 @@ describe("service package detail seo", () => {
   });
 
   it("describes the detail page as Service/Offer plus FAQPage and breadcrumb", async () => {
-    const { servicePackages } = await import("@/app/lib/service-packages");
     const { servicePackageDetails } = await import("@/app/lib/service-package-details");
     const fullStack = servicePackages.find((candidate) => candidate.id === "full-stack")!;
     const graph = servicePackageJsonLd("es", fullStack, servicePackageDetails["full-stack"].es)["@graph"] as Array<

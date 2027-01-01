@@ -5,7 +5,8 @@ import type { Locale } from "@/app/lib/i18n";
 import { legalPath, type LegalPageKey } from "@/app/lib/legal-paths";
 import type { ServicePackageDetail } from "@/app/lib/service-package-details";
 import { formatPackagePrice, servicePackages, type ServicePackage } from "@/app/lib/service-packages";
-import { servicePackagePath, servicesPath } from "@/app/lib/services-paths";
+import { serviceDemoPath, servicePackagePath, servicesPath } from "@/app/lib/services-paths";
+import { serviceDemoIntro } from "@/app/lib/service-demo-intro";
 
 /**
  * Canonical origin for every public URL. jmmcdevsign.com is the primary domain
@@ -286,6 +287,16 @@ export function servicePackageMetadata(locale: Locale, servicePackage: ServicePa
   });
 }
 
+export function serviceDemoMetadata(locale: Locale, servicePackage: ServicePackage): Metadata {
+  const { id, copy } = servicePackage;
+  return pageMetadata({
+    locale,
+    title: `Demo · ${copy[locale].name} | ${SITE_NAME}`,
+    description: serviceDemoIntro[id][locale],
+    paths: { es: serviceDemoPath("es", id), en: serviceDemoPath("en", id) },
+  });
+}
+
 export function legalSeoMetadata(locale: Locale, key: LegalPageKey, title: string, description: string): Metadata {
   return pageMetadata({
     description,
@@ -334,6 +345,12 @@ export function buildSitemapEntries(posts: readonly PostDraft[]): MetadataRoute.
       sitemapEntry(
         { en: servicePackagePath("en", servicePackage.id), es: servicePackagePath("es", servicePackage.id) },
         { changeFrequency: "monthly", priority: 0.8 },
+      ),
+    ),
+    ...servicePackages.flatMap(({ id }) =>
+      sitemapEntry(
+        { en: serviceDemoPath("en", id), es: serviceDemoPath("es", id) },
+        { changeFrequency: "monthly", priority: 0.6 },
       ),
     ),
     ...sitemapEntry({ en: "/en/demos", es: "/es/demos" }, { changeFrequency: "monthly", priority: 0.7 }),
