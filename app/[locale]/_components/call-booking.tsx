@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import type { Locale } from "@/app/lib/i18n";
 import {
@@ -29,6 +29,25 @@ const copy = {
   },
 } as const;
 
+const emptyDays: CallBookingDay[] = [];
+const daysCache = new Map<Locale, CallBookingDay[]>();
+
+function subscribeToDays(): () => void {
+  return () => {};
+}
+
+function serverDays(): CallBookingDay[] {
+  return emptyDays;
+}
+
+function clientDays(locale: Locale): CallBookingDay[] {
+  const cached = daysCache.get(locale);
+  if (cached) return cached;
+  const days = nextWeekdays(new Date(), 5, locale);
+  daysCache.set(locale, days);
+  return days;
+}
+
 const selectClassName =
   "min-h-12 w-full cursor-pointer bg-surface-container-low px-space-md py-3 font-mono text-mono-code text-on-surface transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus:bg-surface-container-highest";
 
@@ -39,13 +58,9 @@ const selectClassName =
  */
 export function CallBooking({ locale }: Readonly<{ locale: Locale }>) {
   const labels = copy[locale];
-  const [days, setDays] = useState<CallBookingDay[]>([]);
+  const days = useSyncExternalStore(subscribeToDays, () => clientDays(locale), serverDays);
   const [dayIndex, setDayIndex] = useState(0);
   const [time, setTime] = useState<string>(callBookingTimes[0]);
-
-  useEffect(() => {
-    setDays(nextWeekdays(new Date(), 5, locale));
-  }, [locale]);
 
   const day = days[dayIndex] ?? days[0];
 
