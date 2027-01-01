@@ -15,7 +15,7 @@ import {
 
 const cardCopy = {
   en: {
-    bookByEmail: "or book by email",
+    bookByEmail: "Bookings open — book by email",
     deliverable: "Deliverable",
     duration: "Timeline",
     featured: "Start here",
@@ -25,7 +25,7 @@ const cardCopy = {
     viewPackage: (name: string, price: string) => `View the ${name} package (${price})`,
   },
   es: {
-    bookByEmail: "o reserva por correo",
+    bookByEmail: "Reservas abiertas — reserva por correo",
     deliverable: "Entregable",
     duration: "Plazo",
     featured: "Empieza aquí",
@@ -404,7 +404,7 @@ const detailCopy = {
   en: {
     allPackages: "← All packages",
     demo: "View demo",
-    bookByEmail: "or book by email",
+    bookByEmail: "Bookings open — book by email",
     deliverables: "Deliverables",
     deliverablesEyebrow: "[ DELIVERABLES // WHAT YOU GET ]",
     faq: "Frequently asked questions",
@@ -422,7 +422,7 @@ const detailCopy = {
   es: {
     allPackages: "← Todos los paquetes",
     demo: "Ver demo",
-    bookByEmail: "o reserva por correo",
+    bookByEmail: "Reservas abiertas — reserva por correo",
     deliverables: "Entregables",
     deliverablesEyebrow: "[ ENTREGABLES // QUÉ RECIBES ]",
     faq: "Preguntas frecuentes",

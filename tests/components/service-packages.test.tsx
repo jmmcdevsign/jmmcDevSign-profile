@@ -75,6 +75,7 @@ describe("services landing", () => {
       "/es?paquete=full-stack#contacto",
     );
     expect(screen.getAllByRole("link", { name: /Ver detalle completo/u })).toHaveLength(4);
+    expect(screen.getAllByRole("link", { name: "Reservas abiertas — reserva por correo" })).toHaveLength(4);
     expect(screen.getAllByRole("link", { name: "Reservar una llamada" })[0]).toHaveAttribute("href", "/es#contacto");
     expect(screen.getByRole("heading", { name: "De la reserva a la entrega" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Casos y proyectos/u })).toHaveAttribute("href", "/es/#proyectos");
@@ -97,6 +98,7 @@ describe("services landing", () => {
       "/en?paquete=auditoria#contacto",
     );
     expect(screen.getAllByRole("link", { name: "Book a call" })[0]).toHaveAttribute("href", "/en#contacto");
+    expect(screen.getAllByRole("link", { name: "Bookings open — book by email" })).toHaveLength(4);
   });
 });
 
